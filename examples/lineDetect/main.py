@@ -1,5 +1,5 @@
 from pathlib import Path
-from src.detector import LineDetectorApp
+from .src.detector import LineDetectorApp
 
 def main():
     config_path = Path(__file__).parent / "config.yaml"

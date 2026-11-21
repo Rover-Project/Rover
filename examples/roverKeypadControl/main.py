@@ -1,5 +1,5 @@
 from pathlib import Path
-from src.keypad_controller import KeypadController
+from .src.keypad_controller import KeypadController
 
 def main():
     config_path = Path(__file__).parent / "config.yaml"

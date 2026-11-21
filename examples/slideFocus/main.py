@@ -1,5 +1,5 @@
 from pathlib import Path
-from src.focus_controller import ManualFocusController
+from .src.focus_controller import ManualFocusController
 
 def main():
     config_path = Path(__file__).parent / "config.yaml"

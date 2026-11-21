@@ -1,5 +1,5 @@
 from pathlib import Path
-from src.focus_app import ContinuousFocusApp
+from .src.focus_app import ContinuousFocusApp
 
 def main():
     config_path = Path(__file__).parent / "config.yaml"
