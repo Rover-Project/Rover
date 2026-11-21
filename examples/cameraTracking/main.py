@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from src.tracker import CameraTracker
+from .src.tracker import CameraTracker
 
 
 def main():
