@@ -1,5 +1,8 @@
 from pathlib import Path
-from .src.avoider import ObstacleAvoider
+if __package__:  # python -m examples.<exemplo>.main, na raiz do repositório
+    from .src.avoider import ObstacleAvoider
+else:  # python main.py, dentro da pasta do exemplo
+    from src.avoider import ObstacleAvoider
 
 def main():
     config_path = Path(__file__).parent / "config.yaml"

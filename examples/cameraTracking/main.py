@@ -1,6 +1,9 @@
 from pathlib import Path
 
-from .src.tracker import CameraTracker
+if __package__:  # python -m examples.<exemplo>.main, na raiz do repositório
+    from .src.tracker import CameraTracker
+else:  # python main.py, dentro da pasta do exemplo
+    from src.tracker import CameraTracker
 
 
 def main():

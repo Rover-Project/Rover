@@ -1,5 +1,8 @@
 from pathlib import Path
-from .src.detector import LineDetectorApp
+if __package__:  # python -m examples.<exemplo>.main, na raiz do repositório
+    from .src.detector import LineDetectorApp
+else:  # python main.py, dentro da pasta do exemplo
+    from src.detector import LineDetectorApp
 
 def main():
     config_path = Path(__file__).parent / "config.yaml"

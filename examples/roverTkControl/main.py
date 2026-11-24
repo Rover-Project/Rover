@@ -1,5 +1,9 @@
-from .src.motor import Motor # Classe que controla os motores
-from .src.appControllerMotor import AppControllerMotor # Classe que cria uma interface basica de controle
+if __package__:  # python -m examples.<exemplo>.main, na raiz do repositório
+    from .src.motor import Motor # Classe que controla os motores
+    from .src.appControllerMotor import AppControllerMotor # Classe que cria uma interface basica de controle
+else:  # python main.py, dentro da pasta do exemplo
+    from src.motor import Motor # Classe que controla os motores
+    from src.appControllerMotor import AppControllerMotor # Classe que cria uma interface basica de controle
 from roverlib.utils.config_manager import Config
 from pathlib import Path
 

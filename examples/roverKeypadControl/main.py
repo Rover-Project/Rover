@@ -1,5 +1,8 @@
 from pathlib import Path
-from .src.keypad_controller import KeypadController
+if __package__:  # python -m examples.<exemplo>.main, na raiz do repositório
+    from .src.keypad_controller import KeypadController
+else:  # python main.py, dentro da pasta do exemplo
+    from src.keypad_controller import KeypadController
 
 def main():
     config_path = Path(__file__).parent / "config.yaml"
