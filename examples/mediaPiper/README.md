@@ -1,6 +1,6 @@
 # MediaPiper: Reconhecimento de Gestos
 
-Reconhece gestos da mão em tempo real com o **MediaPipe** (`GestureRecognizer`), usando os frames da câmera lidos do `rpicam-vid`. Na janela da imagem aparecem o gesto reconhecido, com a confiança, e os pontos da mão.
+Reconhece gestos da mão em tempo real com o **MediaPipe** (`GestureRecognizer`), usando os frames da câmera lidos do `rpicam-vid`. Na janela da imagem aparecem o gesto reconhecido, com a confiança, e os pontos da mão. O reconhecimento usa a API `mediapipe.tasks`, e os pontos são desenhados com o OpenCV, sem a API antiga `mp.solutions` (que não existe nas versões recentes do MediaPipe).
 
 Este exemplo **não usa a RoverLib**: lê a câmera diretamente pelo `rpicam-vid` (vídeo YUV420, 640x480 a 30 fps) e não move o Rover.
 

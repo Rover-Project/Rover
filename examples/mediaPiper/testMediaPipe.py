@@ -5,14 +5,30 @@ import numpy as np
 import mediapipe as mp
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
-from mediapipe.framework.formats import landmark_pb2
 
-# Utilitários de desenho
-mp_hands = mp.solutions.hands
-mp_drawing = mp.solutions.drawing_utils
-mp_drawing_styles = mp.solutions.drawing_styles
+# Ligações entre os 21 pontos da mão (mesma numeração do MediaPipe: 0 = pulso,
+# 4 = ponta do polegar, 8 = ponta do indicador...). O desenho é feito com o OpenCV,
+# sem a API antiga mp.solutions, que não existe nas versões recentes do MediaPipe.
+HAND_CONNECTIONS = [
+    (0, 1), (1, 2), (2, 3), (3, 4),          # polegar
+    (0, 5), (5, 6), (6, 7), (7, 8),          # indicador
+    (5, 9), (9, 10), (10, 11), (11, 12),     # médio
+    (9, 13), (13, 14), (14, 15), (15, 16),   # anelar
+    (13, 17), (0, 17), (17, 18), (18, 19), (19, 20),  # mínimo e palma
+]
 
 latest_result = None
+
+
+def draw_hand(frame_bgr, hand_landmarks):
+    """Desenha os pontos e as ligações de uma mão. As coordenadas vêm normalizadas (0 a 1)."""
+    h, w = frame_bgr.shape[:2]
+    points = [(int(lm.x * w), int(lm.y * h)) for lm in hand_landmarks]
+    for a, b in HAND_CONNECTIONS:
+        if a < len(points) and b < len(points):
+            cv2.line(frame_bgr, points[a], points[b], (255, 255, 255), 2, cv2.LINE_AA)
+    for p in points:
+        cv2.circle(frame_bgr, p, 4, (0, 0, 255), -1, cv2.LINE_AA)
 
 def save_result(result: vision.GestureRecognizerResult, output_image: mp.Image, timestamp_ms: int):
     global latest_result
@@ -78,17 +94,7 @@ def main():
                 
                 if latest_result.hand_landmarks:
                     for hand_landmarks in latest_result.hand_landmarks:
-                        hand_landmarks_proto = landmark_pb2.NormalizedLandmarkList()
-                        hand_landmarks_proto.landmark.extend([
-                            landmark_pb2.NormalizedLandmark(x=lm.x, y=lm.y, z=lm.z) 
-                            for lm in hand_landmarks
-                        ])
-                        mp_drawing.draw_landmarks(
-                            frame_bgr,
-                            hand_landmarks_proto,
-                            mp_hands.HAND_CONNECTIONS,
-                            mp_drawing_styles.get_default_hand_landmarks_style(),
-                            mp_drawing_styles.get_default_hand_connections_style())
+                        draw_hand(frame_bgr, hand_landmarks)
 
             cv2.imshow('Rover - Reconhecimento de Gestos (Nativo Pi 5)', frame_bgr)
 

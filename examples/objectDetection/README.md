@@ -12,33 +12,41 @@ O código fica em `src/detector.py` (classe `YoloDetectorApp`) e `src/decision.p
 
 Inicia a câmera da Raspberry Pi (`Camera`, Picamera2) em 640x640, com brilho, contraste e saturação do `config.yaml`. Não há fallback para webcam: **o exemplo só roda na Raspberry Pi**.
 
-Logo em seguida, carrega o modelo `yolov8n.pt` da pasta do exemplo com a lib **ultralytics** e o exporta para o formato NCNN (mais rápido na Raspberry Pi):
+Depois cria os motores (`Robot`) com os pinos e a calibração de `gpio.motor` e carrega o modelo `yolov8n.pt` da pasta do exemplo com a lib **ultralytics**:
 
 ```python
 self.model = YOLO(str(model_path))
-self.model.export(format="ncnn")
 ```
+
+O Rover **começa pausado**: a detecção aparece na tela, mas as rodas só se movem depois de `c`.
 
 ### LOOP PRINCIPAL:
 
 Em um loop infinito, adquirimos os frames providos da câmera e fazemos a inferência do modelo **YOLOv8**, só com as classes de interesse do COCO:
 
 ```python
-results = self.model.predict(frame, conf=0.5, classes=self.target_objects)
+results = self.model.predict(frame, conf=0.5, classes=self.target_objects, verbose=False)
 ```
 
 Cada objeto detectado é classificado em um de dois grupos:
 
 | Grupo | Classes (COCO) | Situação |
 |---|---|---|
-| Evitar | pessoa (0), banco (13), mochila (24), bolsa (26), cadeira (56), laptop (63), teclado (66), celular (67) | `Avoid` |
-| Perseguir | garrafa (39), copo (41), mouse (64), livro (73) | `Persue` |
+| Evitar | pessoa (0), banco (13), mochila (24), bolsa (26), cadeira (56), laptop (63), teclado (66), celular (67) | desvia |
+| Perseguir | garrafa (39), copo (41), mouse (64), livro (73) | persegue |
 
-Para cada objeto, `ObjectDecision.decision()` calcula o erro horizontal (centro da caixa menos o centro da imagem) e escreve no terminal se o objeto está no caminho ou fora da rota (evitar), ou se está alinhado ou não (perseguir).
+A decisão usa o objeto **mais próximo** (a maior caixa). `ObjectDecision.decision()` calcula o erro horizontal (centro da caixa menos o centro da imagem, positivo com o objeto à direita) e devolve as velocidades das rodas:
 
-No frame exibido são desenhados as caixas, o FPS, a situação (`Avoid`/`Persue`) e o erro. `q` encerra.
+| Situação | Movimento |
+|---|---|
+| Objeto a perseguir | anda para a frente (velocidade 35) virando na direção dele, com controle proporcional |
+| Objeto a evitar perto do centro (menos de 80 px) | gira no lugar para o lado oposto ao do objeto |
+| Objeto a evitar fora do caminho | segue em frente devagar |
+| Nenhum objeto | para |
 
-**Os motores não são acionados**: a decisão de evitar ou perseguir só aparece no terminal e na tela. A seção `gpio.motor` do `config.yaml` ainda não é usada.
+Teclas, na janela da imagem: `c` inicia o movimento, `p` pausa e `q` encerra. No frame aparecem as caixas, o FPS, a situação e o erro.
+
+Antes de soltar o Rover no chão, confira o sentido do giro com ele suspenso (rodas no ar): com um objeto a perseguir à direita da imagem, a roda esquerda deve girar mais rápido. Se acontecer o contrário, troque os pinos `left` e `right` em `gpio.motor`.
 
 ### CONFIG.YAML:
 
