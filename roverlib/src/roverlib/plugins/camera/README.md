@@ -91,7 +91,7 @@ finally:
     cv2.destroyAllWindows()
 ```
 
-O ciclo de vida é sempre: **instanciar → `start()` → capturar → `cleanup()`**. Chamar métodos de captura antes do `start()` lança `CameraNotStart`.
+O ciclo de vida é sempre: **instanciar → `start()` → capturar → `cleanup()`**. Na `Camera` e na `AfCamera`, chamar métodos de captura antes do `start()` lança `CameraNotStart`. A `Webcam` já captura desde a criação e nunca lança essa exceção.
 
 ---
 
@@ -152,6 +152,8 @@ No construtor, a câmera já é configurada com exposição automática (`AeEnab
 | `enable_exposure()` | — | Reativa a exposição automática |
 | `set_FPS(fps)` | — | Altera a taxa de quadros |
 
+O primeiro parâmetro de `set_exposure` se chama `expousure_us` no código (com essa grafia); use esse nome ao passá-lo por palavra-chave.
+
 Valores fora do intervalo lançam `ValueError`. Para visão computacional, ajustes moderados (contraste e saturação entre `1.0` e `2.0`) costumam funcionar melhor que valores extremos.
 
 **Captura**
@@ -185,6 +187,8 @@ AfCamera(
 
 Aceita os mesmos parâmetros de `Camera`, mais o modo e a velocidade iniciais do autofoco, que são aplicados no `start()`. Todos os métodos abaixo exigem a câmera iniciada.
 
+> Nem `open_camera()` nem o `rover.camera` criam uma `AfCamera`: eles devolvem uma `Camera` (ou uma `Webcam`). Para controlar o foco, crie a `AfCamera` diretamente, como no exemplo [Autofoco](#autofoco).
+
 **Enums**
 
 | Enum | Valores | Significado |
@@ -207,20 +211,21 @@ Aceita os mesmos parâmetros de `Camera`, mais o modo e a velocidade iniciais do
 | `autofocus_cycle()` | Muda para o modo `Auto` (se necessário) e dispara um ciclo de foco único |
 | `stop_autofocus_cycle()` | Cancela o ciclo em andamento. Exige o modo `Auto`, senão lança `AutofocusModeInvalid` |
 
-**Sobre `LensPosition`:** o libcamera mede a posição da lente em dioptrias (1 / distância em metros). `0.0` foca no infinito, `1.0` a cerca de 1 m, `2.0` a 50 cm, e assim por diante. O valor máximo depende do módulo (na Camera Module 3 fica em torno de 10 a 15) e pode ser consultado em `cam.picam2.camera_controls["LensPosition"]`.
+**Sobre `LensPosition`:** o libcamera mede a posição da lente em dioptrias (1 / distância em metros). `0.0` foca no infinito, `1.0` a cerca de 1 m, `2.0` a 50 cm, e assim por diante. O valor máximo depende do módulo: na Arducam IMX519 do Rover, o exemplo `slideFocus` usa posições de 0 a 10. A faixa aceita pelo seu módulo pode ser consultada em `cam.picam2.camera_controls["LensPosition"]`.
 
 ### Webcam
 
 ```python
-Webcam(height, width, fps=30, index=0)
+Webcam(height, width, fps=30, index=0, format=None)
 ```
 
-Usa `cv2.VideoCapture(index)`. Implementa o contrato da interface e alguns métodos comuns da `Camera`:
+Usa `cv2.VideoCapture(index)`. A altura, a largura e o FPS são pedidos à webcam, que pode escolher os valores mais próximos que suporta. O `format` funciona como na `Camera`. Implementa o contrato da interface e alguns métodos comuns da `Camera`:
 
 | Método | Descrição |
 |--------|-----------|
-| `get_frame()` | Retorna o frame em BGR, ou `None` se não houver frame disponível |
+| `get_frame()` | Retorna o frame em BGR (ou no formato escolhido), ou `None` se não houver frame disponível |
 | `get_frame_time()` | Retorna `(frame, instante_da_captura)` |
+| `set_format(format)` | Formato de cor dos frames, igual ao da `Camera` |
 | `isRunning()` | `True` se a webcam estiver aberta |
 | `start()`, `stop()` | Sem efeito (a captura começa no construtor) |
 | `cleanup()` | Libera o dispositivo |
@@ -234,7 +239,7 @@ Definidas em `exceptions.py`. Todas herdam de `RoverLibError`; `CameraNotStart` 
 | Exceção | Quando é lançada |
 |---------|------------------|
 | `CameraNotAvailable` | Ao criar `Camera`/`AfCamera` sem `picamera2`/`libcamera` (PC) |
-| `CameraNotStart` | Ao chamar `get_frame`, `get_frame_time`, `get_picture`, `get_video` ou os métodos de foco da `AfCamera` antes de `start()` |
+| `CameraNotStart` | Ao chamar `get_frame`, `get_frame_time`, `get_picture`, `get_video` ou os métodos de foco da `AfCamera` antes de `start()` (só na `Camera`/`AfCamera`; a `Webcam` não a lança) |
 | `AutofocusModeInvalid` | Ao chamar `stop_autofocus_cycle()` fora do modo `AfModeEnum.Auto` |
 
 ---
@@ -253,7 +258,7 @@ frame = cam.get_frame()
 cam.cleanup()
 ```
 
-Use `open_camera(use_webcam=True)` para forçar a webcam, ou `use_webcam=False` para exigir a Picamera2. Opções da `Camera` (ex.: `verticalFlip=True`) podem ser passadas direto e são ignoradas na webcam.
+Use `open_camera(use_webcam=True)` para forçar a webcam, ou `use_webcam=False` para exigir a Picamera2. Opções da `Camera` (ex.: `verticalFlip=True`, `format="hsv"`) podem ser passadas direto e são ignoradas na webcam. Para escolher o formato de cor nos dois casos, chame `cam.set_format(...)` depois de abrir a câmera. A câmera devolvida nunca é uma `AfCamera`.
 
 ### Ajustes de imagem e ROI
 
@@ -332,6 +337,8 @@ No PC, a `Webcam` faz o papel de câmera: `open_camera()` (e o `rover.camera`) a
 ---
 
 ## Testes
+
+Na pasta `roverlib/` do repositório:
 
 ```bash
 python -m pytest src/roverlib/plugins/camera

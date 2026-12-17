@@ -4,11 +4,13 @@ Plugins são os **drivers de hardware** da RoverLib: cada um encapsula uma peça
 
 | Plugin | Hardware | Versão simulada | API pública |
 |---|---|---|---|
-| [`pin`](pin/) | GPIO e PWM da Raspberry Pi (C++/pybind11) | — (base dos outros) | `Pin`, `PinMode` |
-| [`motor`](motor/) | motor DC + ponte-H L298N | `VirtualMotor` | `MotorDriver`, `VirtualMotor` |
-| [`camera`](camera/) | Picamera2 / Arducam IMX519 | `Webcam` (PC) | `open_camera`, `Camera`, `AfCamera`, `Webcam` |
-| [`lidar`](lidar/) | Lidar TF-Luna (UART) | `VirtualLidar` | `Lidar`, `VirtualLidar` |
-| [`PCAServos`](PCAServos/) | servos via PCA9685 (I²C) | `VirtualServo`, `VirtualContinuousServo` | `PCAServos`, `Servo`, `ContinuousServo` |
+| [`pin`](pin/) | GPIO e PWM da Raspberry Pi (C++/pybind11) | — (base dos outros) | `Pin`, `PinMode`, `gpio_base`, `is_raspberry_pi`, `PinNotAvailable` |
+| [`motor`](motor/) | motor DC + ponte-H L298N | `VirtualMotor` | `MotorDriver`, `VirtualMotor`, `MotorInterface`, `MotorCreationError`, `UninitializedMotorError`, `DirectionInvalidMotorError` |
+| [`camera`](camera/) | Picamera2 / Arducam IMX519 | `Webcam` (PC) | `open_camera`, `picamera_available`, `Camera`, `AfCamera`, `AfModeEnum`, `AfSpeedEnum`, `Webcam`, `CameraFormat`, `CameraInterface`, `CameraNotStart`, `AutofocusModeInvalid`, `CameraNotAvailable` |
+| [`lidar`](lidar/) | Lidar TF-Luna (UART) | `VirtualLidar` | `Lidar`, `VirtualLidar`, `LidarNotStart`, `LidarDoNotRespond`, `LidarNotAvailable` |
+| [`PCAServos`](PCAServos/) | servos via PCA9685 (I²C) | `VirtualServo`, `VirtualContinuousServo` | `PCAServos`, `Servo`, `ContinuousServo`, `VirtualServo`, `VirtualContinuousServo`, `PCANotAvailable`, `ServoAngleError` |
+
+Todos os plugins também exportam `HARDWARE_AVAILABLE`. A lista completa de cada um está no `__all__` do seu `__init__.py`.
 
 ---
 
@@ -94,6 +96,8 @@ python -m pytest -m hardware        # Raspberry Pi
 ### 6. README
 
 Seções: **Hardware** (modelo, especificações) · **Ligação** (pinos) · **Uso** (exemplo curto) · **Simulação** · **Exceções** · **Testes**.
+
+> Os READMEs atuais ainda não seguem todos essa ordem e esses títulos: os mais longos (`motor`, `camera`) têm sumário, referência da API e exemplos, e o conteúdo de Hardware e Ligação às vezes aparece com outro nome (por exemplo, "Pinagem do Lidar" ou "Pinos PWM de hardware"). Para um plugin novo, use as seções acima.
 
 ---
 

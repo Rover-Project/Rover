@@ -11,8 +11,8 @@ Substitui a dependência do `RPi.GPIO` com uma camada nativa em C++ exposta ao P
 pin/
 ├── src/
 │   ├── includes/
-│   │   └── pin.hpp         # Interface pública da
-│   ├── src/                # classe Pin
+│   │   └── pin.hpp         # Interface pública da classe Pin
+│   ├── src/
 │   │   └── pin.cpp         # Implementação C++
 │   ├── binds.cpp           # Bindings pybind11
 │   └── CMakeLists.txt      # Build manual (CMake), opcional
@@ -66,6 +66,8 @@ make -j$(nproc)
 
 O módulo é gerado em `pin/bin/`, usado quando não há um módulo compilado pelo `pip`.
 
+> O `CMakeLists.txt` força o Python do sistema (`/usr/bin/python3`). O módulo só carrega nesse mesmo Python: se você usa outro (por exemplo, um ambiente virtual com outra versão), prefira a compilação automática pelo `pip`.
+
 ---
 
 ## Uso
@@ -96,7 +98,7 @@ botao.release()
 
 ### PWM por hardware (pinos 12, 13, 18, 19)
 
-Usa o subsistema `pwmchip0` do kernel — resolução nanosegundo, sem overhead de CPU.
+Usa o subsistema `pwmchip0` do kernel — resolução de nanossegundos, sem overhead de CPU.
 
 ```python
 servo = Pin(18, PinMode.PWM)
@@ -165,20 +167,9 @@ pin.frequency   # float → frequência PWM atual em Hz
 
 > **Atenção:** os pinos 12/18 compartilham o mesmo canal (PWM0), assim como 13/19 compartilham PWM1. Não é possível configurá-los com parâmetros diferentes simultaneamente.
 
----
+> **A confirmar na Raspberry Pi 5:** a tabela acima é o mapeamento usado hoje pelo código (`gpioToPWMChannel()` em `pin.cpp`), sempre no `pwmchip0`. Ele ainda precisa ser conferido no robô com Raspberry Pi 5, assim como a linha `dtoverlay` de PWM necessária no `/boot/firmware/config.txt`.
 
-## Offset do kernel
-
-O mapeamento BCM → número do kernel usa o offset **571** (padrão Raspberry Pi 5).  
-Para Raspberry Pi 4, altere a constante em `bcmToKernel()` em `pin.cpp`:
-
-```cpp
-// RPi 4:
-return bcm + 512;
-
-// RPi 5:
-return bcm + 571;
-```
+O endereço dos pinos no sysfs (base 571 na Pi 5, 512 na Pi 4) é descoberto sozinho: ver [Endereço dos pinos](#endereço-dos-pinos-offset-da-gpio).
 
 ---
 
@@ -197,15 +188,33 @@ sudo usermod -aG gpio $USER
 
 ---
 
----
-
 ## Simulação
 
 O plugin `pin` não tem versão simulada: ele é a base dos drivers de GPIO. Sem o módulo nativo (PC, ou Raspberry Pi em que a compilação falhou), o plugin continua importável, `HARDWARE_AVAILABLE` vale `False` e criar um `Pin` gera `PinNotAvailable` (um `RuntimeError`). Quem simula são os plugins acima dele, como o `VirtualMotor`.
 
 ---
 
+## Exceções
+
+| Exceção | Quando |
+|---|---|
+| `PinNotAvailable` (herda de `HardwareNotAvailable`, que é `RoverLibError` e `RuntimeError`) | criar um `Pin` ou chamar `gpio_base()` sem o módulo nativo (PC, ou Raspberry Pi em que a compilação falhou) |
+| `RuntimeError` (vindo do módulo nativo) | número BCM fora de 0–27; pino sem PWM de hardware em `PinMode.PWM`; `write()` fora do modo `DIGITAL_OUT` ou com valor diferente de 0/1; `read()` fora do modo `DIGITAL_IN`; `pwm()` em `DIGITAL_IN`; `duty` fora de 0.0–1.0 ou `frequency` ≤ 0; pino já liberado; falta de permissão para escrever no sysfs |
+
+```python
+from roverlib.plugins.pin import Pin, PinMode, PinNotAvailable
+
+try:
+    led = Pin(17, PinMode.DIGITAL_OUT)
+except PinNotAvailable as erro:
+    print(erro)   # explica o motivo e como resolver
+```
+
+---
+
 ## Testes
+
+Rode a partir da pasta `roverlib/` do repositório:
 
 ```bash
 python -m pytest src/roverlib/plugins/pin                                     # PC: módulo nativo falso

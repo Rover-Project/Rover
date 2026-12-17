@@ -61,7 +61,7 @@ O Rover não tem encoder nas rodas, então o ângulo é estimado por tempo: `dur
 
 Motores iguais raramente giram na mesma velocidade. `Calibration(right, left)` multiplica a velocidade de cada lado: se o Rover puxa para a esquerda em `forward()`, o motor direito está mais rápido, então reduza `right` (ex.: `0.95`).
 
-A calibração é aplicada em `forward()`, `backward()` e `move()`. No `config.yaml`:
+A calibração é aplicada em `forward()`, `backward()` e `move()`. Os giros (`turn_left()`, `turn_right()` e `turn_degrees()`) enviam a mesma velocidade aos dois motores, sem calibração. No `config.yaml`:
 
 ```yaml
 motors:
@@ -83,13 +83,37 @@ Em modo simulação, o estado de cada motor fica em `robot.left_motor.speed` e `
 
 ## PID
 
+Controlador discreto: a cada chamada, recebe o erro atual (referência menos medida) e devolve a correção `kp·e + ki·∫e dt + kd·de/dt`.
+
 ```python
 from roverlib import PID
 
+base = 40                          # velocidade de cruzeiro dos dois lados
 pid = PID(kp=0.4, ki=0.0, kd=0.1)
+
+erro = 15                          # ex.: deslocamento do alvo em relação ao centro
 correcao = pid.controller_PID(erro)   # também: controller_P, controller_PD
-robot.move(speed_right=base + correcao, speed_left=base - correcao)
+robot.move(speed_right=base + correcao, speed_left=base - correcao)   # robot: o Robot do exemplo acima
 ```
+
+`PID(kp=1, ki=1, kd=1, max_I=100)`
+
+| Parâmetro | Descrição |
+|---|---|
+| `kp`, `ki`, `kd` | Ganhos proporcional, integral e derivativo. **Os três valem 1 por padrão**: `PID(kp=40)` tem `ki=1` e `kd=1`. Passe `ki=0` e/ou `kd=0` para desligar essas parcelas |
+| `max_I` | Limite da integral do erro (anti-windup): ela fica entre `-max_I` e `max_I`. Padrão: `100` |
+
+| Método | Descrição |
+|---|---|
+| `controller_P(error)` | `kp * erro` |
+| `controller_PD(error, dt=None)` | `kp * erro + kd * d(erro)/dt` |
+| `controller_PID(error, dt=None)` | As três parcelas |
+| `set_kp(kp)`, `set_ki(ki)`, `set_kd(kd)` | Trocam um ganho. A integral acumulada é mantida |
+| `reset()` | Zera a integral e o erro anterior; a próxima chamada é tratada como a primeira |
+
+- **`dt`**: tempo desde a chamada anterior, em segundos. Se omitido, é medido com o relógio do sistema. Informe-o em simulações que não rodam em tempo real.
+- **Primeira chamada** (ou logo após `reset()`): ainda não há erro anterior, então a parcela derivativa vale 0. No `controller_PID` sem `dt`, a integral também não é somada nessa chamada: a correção é só a parcela proporcional.
+- Chame `reset()` ao retomar o controle depois de uma pausa, para a integral e o `dt` não carregarem valores antigos.
 
 ## Testes
 

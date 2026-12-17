@@ -11,11 +11,22 @@ PCAServos/
 ├── __init__.py        # API pública
 ├── exceptions.py      # PCANotAvailable, ServoAngleError
 ├── pca9685/
+│   ├── __init__.py    # caminho antigo (roverlib.plugins.PCAServos.pca9685), ainda válido
 │   ├── servos.py      # PCAServos, Servo (180°), ContinuousServo (360°)
 │   └── virtual.py     # VirtualServo, VirtualContinuousServo (simulação)
-├── examples/          # scripts para testar o hardware
+├── examples/          # scripts para testar o hardware (Raspberry Pi)
+│   ├── teste_conexao.py               # comunicação I²C, sem mover os servos
+│   ├── camera_pantilt.py              # move o PAN e o TILT da câmera
+│   ├── servo_key_control.py           # move os servos pelo teclado (usa este plugin)
+│   └── servo_key_control_adafruit.py  # o mesmo, direto com as bibliotecas da Adafruit
 └── tests/
 ```
+
+## Dependências
+
+- `adafruit-blinka`, `adafruit-circuitpython-pca9685` e `adafruit-circuitpython-motor`: já são instaladas junto com a RoverLib.
+- I²C ativado na Raspberry Pi (veja [Ligação](#ligação)).
+- `i2c-tools`, só para conferir a placa com `i2cdetect` (`sudo apt install i2c-tools`).
 
 ## Hardware
 
@@ -63,11 +74,38 @@ with PCAServos(address=0x40) as pca:
 | `Servo` | ângulo (0–180°) | `angle`, `center()`, `detach()` |
 | `ContinuousServo` | velocidade (-1 a 1) | `throttle`, `stop()`, `detach()` |
 
-`detach()` desliga o sinal do servo (sem torque).
+`detach()` desliga o sinal do servo (sem torque). Depois dele, `Servo.angle` devolve `None` (no `VirtualServo`, continua com o último ângulo).
+
+### Construtores
+
+```python
+PCAServos(address=0x40, bus=1, frequency=50)
+Servo(pca, channel, min_pulse_us=500, max_pulse_us=2500)
+ContinuousServo(pca, channel, min_pulse_us=500, max_pulse_us=2500, neutral_pulse_us=1500)
+```
+
+| Parâmetro | Descrição |
+|---|---|
+| `address` | Endereço I²C da placa. Padrão: `0x40` |
+| `bus` | Ignorado: o barramento I²C é escolhido automaticamente (pinos SDA/SCL da Raspberry Pi) |
+| `frequency` | Frequência do PWM, em Hz. Padrão: `50` |
+| `pca` | A placa (`PCAServos`) em que o servo está ligado |
+| `channel` | Canal da placa (0 a 15) |
+| `min_pulse_us`, `max_pulse_us` | Pulsos, em microssegundos, de 0° e 180° (`Servo`) ou da velocidade máxima em cada sentido (`ContinuousServo`). Padrão: 500 e 2500 |
+| `neutral_pulse_us` | Ignorado: o ponto parado fica no meio entre os pulsos mínimo e máximo. Para corrigir um servo que gira sozinho, use o `pan_trim` do `PanTilt` |
+
+`PCAServos.get_servo(channel, min_pulse=500, max_pulse=2500)` devolve o objeto **da Adafruit** (`adafruit_motor.servo.Servo`), e não o `Servo` da RoverLib: ele não tem `center()` nem a verificação de ângulo. Os pulsos só valem na primeira chamada para cada canal. Normalmente não é preciso chamá-lo: use a classe `Servo`.
 
 ## Simulação
 
-Sem I²C (PC), o módulo continua importável e `HARDWARE_AVAILABLE` vale `False`. Criar um `PCAServos` gera `PCANotAvailable`. As classes `VirtualServo` e `VirtualContinuousServo` têm a mesma interface e são usadas automaticamente pelo `PanTilt` fora da Raspberry Pi.
+Sem I²C (PC), o módulo continua importável e `HARDWARE_AVAILABLE` vale `False`. Criar um `PCAServos` gera `PCANotAvailable`. As classes `VirtualServo` e `VirtualContinuousServo` têm a mesma interface e são usadas automaticamente pelo `PanTilt` fora da Raspberry Pi. Elas não precisam da placa e imprimem no terminal cada mudança:
+
+```python
+VirtualServo(channel, name="servo", verbose=True)
+VirtualContinuousServo(channel, name="servo 360", verbose=True)
+```
+
+`name` aparece nas mensagens, e `verbose=False` as desliga.
 
 ## Exceções
 
@@ -80,11 +118,13 @@ Ambas herdam de `RoverLibError`.
 
 ## Testes
 
+Na pasta `roverlib/` do repositório:
+
 ```bash
 python -m pytest src/roverlib/plugins/PCAServos      # PC (sem hardware)
 ```
 
-Na Raspberry Pi, para testar o hardware:
+Na Raspberry Pi, para testar o hardware (também a partir de `roverlib/`):
 
 ```bash
 python src/roverlib/plugins/PCAServos/examples/teste_conexao.py    # comunicação I²C, sem mover

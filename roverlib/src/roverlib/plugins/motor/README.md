@@ -9,6 +9,7 @@ Driver de baixo nível para controle de motores DC via Ponte-H L298N, com suport
 - [Visão Geral](#visão-geral)
 - [Estrutura do Plugin](#estrutura-do-plugin)
 - [Instalação e Requisitos](#instalação-e-requisitos)
+- [Ligação](#ligação)
 - [Uso Rápido](#uso-rápido)
 - [Referência da API](#referência-da-api)
   - [MotorInterface](#motorinterface)
@@ -18,6 +19,8 @@ Driver de baixo nível para controle de motores DC via Ponte-H L298N, com suport
 - [Diagrama de Classes](#diagrama-de-classes)
 - [Direções de Rotação](#direções-de-rotação)
 - [Exemplos](#exemplos)
+- [Simulação](#simulação)
+- [Testes](#testes)
 ---
 
 ## Visão Geral
@@ -51,7 +54,7 @@ motor/
 
 ### Modo Virtual (simulação)
 
-Não exige dependências externas. Funciona em qualquer sistema com Python 3.10+.
+Não exige dependências externas. Funciona em qualquer sistema com Python 3.9+.
 
 ```python
 from roverlib.plugins.motor import VirtualMotor
@@ -71,13 +74,26 @@ from roverlib.plugins.motor import MotorDriver
 
 ---
 
+## Ligação
+
+Cada motor usa duas entradas da L298N. No Rover (numeração BCM):
+
+| Motor | Entradas da L298N | Pinos (`pins`) |
+|---|---|---|
+| Direito | IN3 / IN4 | `(17, 26)` |
+| Esquerdo | IN1 / IN2 | `(25, 16)` |
+
+O primeiro pino da tupla recebe o PWM em `"FORWARD"` e o segundo em `"BACKWARD"`. Se uma roda girar ao contrário, troque a ordem dos pinos (ou os fios do motor). Esses pinos ficam na seção `motors` do `config.yaml`.
+
+---
+
 ## Uso Rápido
 
 ```python
 from roverlib.plugins.motor import VirtualMotor
 
 # Instancia o motor com os pinos GPIO e uma tag identificadora
-motor = VirtualMotor(pins=(17, 18), tag="motor_esquerdo")
+motor = VirtualMotor(pins=(25, 16), tag="motor_esquerdo")
 
 # Inicializa os recursos
 motor.initialize()
@@ -159,7 +175,9 @@ Implementação real do `MotorInterface` utilizando o plugin `pin` (C++/pybind11
 
 **Parâmetros adicionais no `__init__`:**
 
-Mesmos parâmetros da interface. Lança `ImportError` se o plugin `pin` não estiver disponível.
+Mesmos parâmetros da interface. Lança `MotorCreationError` se o plugin `pin` não estiver disponível.
+
+`initialize()` e `cleanup()` podem ser chamados mais de uma vez sem erro, e imprimem uma linha no terminal (`MotorDriver inicializado. Pinos: (17, 26)  Frequência PWM: 1000 Hz` e `MotorDriver: recursos liberados.`).
 
 **Atributos internos:**
 
@@ -176,24 +194,34 @@ Além de parar o motor, chama `release()` em ambos os pinos e os define como `No
 
 ### `VirtualMotor`
 
-> `virtualMotor.py`
+> `virtual.py`
 
 Implementação de simulação do `MotorInterface`. Não interage com hardware real — apenas imprime as ações no terminal. Ideal para testes e desenvolvimento.
+
+**Assinatura:** `VirtualMotor(pins, tag="motor", pwm_frequency=1000, verbose=True)`
 
 **Parâmetros adicionais no `__init__`:**
 
 | Parâmetro | Tipo | Descrição |
 |---|---|---|
-| `tag` | `str` | Nome/identificador do motor (usado nos logs) |
+| `tag` | `str` | Nome/identificador do motor (usado nos logs). Padrão: `"motor"` |
+| `verbose` | `bool` | Se `True` (padrão), imprime no terminal quando o movimento muda |
 
-**Exemplo de saída no terminal:**
+**Atributos de estado:**
+
+| Atributo | Tipo | Descrição |
+|---|---|---|
+| `speed` | `float` | Velocidade atual, de `0` a `100` (vale `0` em `"STOP"`) |
+| `direction` | `str` | Direção atual: `"FORWARD"`, `"BACKWARD"` ou `"STOP"` (sempre em maiúsculas). Começa em `"STOP"` |
+
+**Exemplo de saída no terminal** (o código do [Uso Rápido](#uso-rápido)):
 
 ```
-MotorDriver motor_esquerdo inicializado. Frequência PWM: 1000Hz
-motor_esquerdo: Frente - velocidade: 75.0
-motor_esquerdo: Trás - velocidade: 50.0
-motor_esquerdo: Parado - velocidade: 0
-MotorDriver motor_esquerdo: recursos liberados.
+[simulação] Motor motor_esquerdo inicializado. Pinos: (25, 16)  Frequência PWM: 1000Hz
+[simulação] motor_esquerdo: Frente - velocidade: 75
+[simulação] motor_esquerdo: Trás - velocidade: 50
+[simulação] motor_esquerdo: Parado - velocidade: 0
+[simulação] Motor motor_esquerdo: recursos liberados.
 ```
 
 ---
@@ -241,9 +269,9 @@ A velocidade é sempre **normalizada** para o intervalo `[0.0, 100.0]`, utilizan
 ### Usando `MotorDriver`
 
 ```python
-from roverlib.plugins.motor.motorDriver import MotorDriver
+from roverlib.plugins.motor import MotorDriver
 
-motor = MotorDriver(pins=(17, 18), pwm_frequency=1000)
+motor = MotorDriver(pins=(17, 26), pwm_frequency=1000)   # motor direito do Rover
 motor.initialize()
 
 motor.set_movement(speed=60, direction="FORWARD")
@@ -255,9 +283,9 @@ motor.cleanup()
 
 ```python
 from roverlib.plugins.motor import VirtualMotor
-from roverlib.plugins.motor.exceptions import UninitializedMotorError, DirectionInvalidMotorError
+from roverlib.plugins.motor import UninitializedMotorError, DirectionInvalidMotorError
 
-motor = VirtualMotor(pins=(17, 18), tag="motor_teste")
+motor = VirtualMotor(pins=(25, 16), tag="motor_teste")
 
 try:
     motor.set_movement(50)  # Erro: não inicializado
@@ -272,13 +300,21 @@ except DirectionInvalidMotorError as e:
     print(f"Erro: {e}")
 ```
 
+Saída:
+
+```
+Erro: Motor não inicializado. Chame initialize() primeiro.
+[simulação] Motor motor_teste inicializado. Pinos: (25, 16)  Frequência PWM: 1000Hz
+Erro: Direção de rotação para o motor inválida. A direção só pode ser: ['forward', 'backward', stop']
+```
+
 ### Dois motores em paralelo
 
 ```python
 from roverlib.plugins.motor import VirtualMotor
 
-left  = VirtualMotor(pins=(17, 18), tag="esquerdo")
-right = VirtualMotor(pins=(22, 23), tag="direito")
+left  = VirtualMotor(pins=(25, 16), tag="esquerdo")
+right = VirtualMotor(pins=(17, 26), tag="direito")
 
 for motor in (left, right):
     motor.initialize()
@@ -303,11 +339,13 @@ for motor in (left, right):
 
 ## Simulação
 
-O `VirtualMotor` tem a mesma interface do `MotorDriver`: imprime os comandos no terminal (só quando o movimento muda) e guarda o estado em `speed` e `direction`. O `Robot` (`rover.move`) o usa automaticamente quando `HARDWARE_AVAILABLE` é `False`, com `simulate=True` ou com `ROVER_SIMULATE=1`.
+O `VirtualMotor` tem a mesma interface do `MotorDriver`: imprime os comandos no terminal (só quando o movimento muda) e guarda o estado em `speed` e `direction`. O `Robot` (`rover.move`) o usa automaticamente quando `HARDWARE_AVAILABLE` é `False`, com `simulate=True` ou com `ROVER_SIMULATE=1` (a variável só vale quando `simulate` é automático).
 
 ---
 
 ## Testes
+
+Na pasta `roverlib/` do repositório:
 
 ```bash
 python -m pytest src/roverlib/plugins/motor
