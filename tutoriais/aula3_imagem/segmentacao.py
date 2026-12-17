@@ -1,9 +1,10 @@
 """
 Aula 3 - Segmentação por cor: limiar em BGR x limiar em HSV.
 
-Segmenta o círculo vermelho da cena sintética de duas formas e mede a qualidade
-de cada uma com o IoU (interseção sobre união) em relação à máscara verdadeira,
-variando a iluminação da cena.
+Segmenta o círculo vermelho da cena sintética de quatro formas (limiar em BGR,
+limiar em HSV, HSV com morfologia e a função color_segmentation() da RoverLib) e
+mede a qualidade de cada uma com o IoU (interseção sobre união) em relação à
+máscara verdadeira, variando a iluminação da cena.
 
 Executar (na pasta tutoriais/):  python aula3_imagem/segmentacao.py
 """

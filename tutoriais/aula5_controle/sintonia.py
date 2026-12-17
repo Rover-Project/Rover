@@ -3,7 +3,9 @@ Aula 5 - Sintonia de controladores em uma planta simulada.
 
 Simula o Rover girando para centralizar um alvo na imagem:
 
-- o alvo está fixo, 30° à direita da direção inicial do robô;
+- o alvo está fixo, 30° à direita da direção inicial do robô (nesta simulação,
+  ângulos e giros positivos são para a direita, como em turn_degrees(); é o
+  sentido oposto ao da aula 1, em que o ângulo cresce no sentido anti-horário);
 - a câmera tem campo de visão de 62° e 640 px de largura (modelo pinhole);
 - o erro é a posição horizontal do alvo na imagem, normalizada em [-1, 1];
 - o motor tem zona morta (comandos pequenos não giram o robô) e resposta lenta

@@ -4,7 +4,7 @@ Cenas sintéticas para as aulas de visão (3, 4 e 5).
 Gera imagens em BGR com objetos de posição, tamanho e cor conhecidos, para que os
 algoritmos possam ser testados e avaliados sem câmera (a "verdade" é conhecida).
 
-    from cena import gerar_cena, VERMELHO
+    from cena import gerar_cena, Objeto, VERMELHO
     img, objetos = gerar_cena(objetos=[Objeto("circulo", (320, 240), 60, VERMELHO)])
 """
 from dataclasses import dataclass

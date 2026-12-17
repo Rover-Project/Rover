@@ -51,6 +51,8 @@ t=  0.0 s  BUSCAR -> ALINHAR   Rover em (0.00, 0.00) m, bola a 1.70 m e +28°
 t=  0.9 s  ALINHAR -> APROXIMAR   Rover em (0.00, 0.00) m, bola a 1.70 m e +2°
 ```
 
+O laço usa o relógio real, então o instante da transição e o ângulo final variam um pouco de uma execução para outra.
+
 ## Etapas
 
 1. **Completar o comportamento básico.** Implemente os TODOs até o Rover terminar em `CHEGOU`, a cerca de 30 cm da bola. *Dica para o TODO 3:* some à velocidade base uma correção de giro proporcional ao erro, como na aula 5: `return base - c, base + c`, com `c = k * erro`.
@@ -83,7 +85,7 @@ t=  0.9 s  ALINHAR -> APROXIMAR   Rover em (0.00, 0.00) m, bola a 1.70 m e +2°
 Para grupos que terminarem antes, ou como projeto de maior duração:
 
 - **Desvio de obstáculos:** acrescente uma caixa entre o Rover e a bola no mundo simulado e um estado `DESVIAR`, usando o Lidar como na aula 2.
-- **Busca com a câmera:** no Rover, use o pan-tilt (`rover.pan_tilt`) para procurar a bola girando só a câmera antes de girar o robô.
+- **Busca com a câmera:** no Rover, use o pan-tilt (`rover.pan_tilt`) para procurar a bola girando só a câmera antes de girar o robô. Para isso, descomente a seção `pan_tilt:` no fim do `config_visao.yaml` (as opções estão em [Configuração](../configuracao.md)); sem ela, `rover.pan_tilt` gera `ComponentNotAvailable`.
 - **Várias bolas:** com bolas de cores diferentes, visite-as numa ordem definida.
 - **Detector melhor:** substitua o centroide pela combinação Hough + contorno da aula 4 e meça o efeito com a avaliação da etapa 3.
 - **Aprendizado:** troque a segmentação por cor por um detector treinado (o exemplo `objectDetection` usa YOLOv8).
@@ -91,6 +93,7 @@ Para grupos que terminarem antes, ou como projeto de maior duração:
 ## No Rover
 
 - Faça a primeira execução com `ROVER_SIMULATE=1 python aula6_projeto/main.py --real`: a câmera é real, mas os motores e o Lidar são simulados. Assim, é possível conferir a percepção sem o robô andar.
+- Depois, confira o **sentido do giro** com o Rover suspenso (rodas no ar), sem `ROVER_SIMULATE`, como na [aula 5](aula5-controle.md#3-conferindo-o-sentido-do-giro): com a bola no lado direito da imagem, a roda esquerda deve girar para a frente e a direita para trás. Se for o contrário, troque os pinos de `left` e `right` na seção `motors:` do `config_visao.yaml` (ou inverta o sinal das velocidades de giro em `agir()`) antes de soltar o Rover no chão.
 - Garanta espaço livre em volta do Rover e mantenha a mão perto do teclado para interromper com Ctrl+C: o `with` para os motores.
 - A distância do Lidar é medida no centro do sensor; se a bola for pequena, ela pode não estar exatamente à frente dele. Use também a área da bola na imagem como critério de chegada.
 

@@ -42,7 +42,13 @@ $$
 | Integral $K_i$ | acumula o erro passado e elimina o erro que sobra | lentidão para "esvaziar" a integral (*windup*), oscilação lenta |
 | Derivativa $K_d$ | antecipa a tendência e amortece | amplifica o ruído da medida |
 
-Na implementação discreta, a cada quadro (passo $\Delta t$): a integral é a soma $\sum e_k \Delta t$ e a derivada é $(e_k - e_{k-1}) / \Delta t$. O controlador da aula (`tutoriais/aula5_controle/controlador.py`) recebe o $\Delta t$ explicitamente, satura a saída e limita a integral (**anti-windup**). Ele é curto de propósito, para ser lido e modificado nos exercícios. A RoverLib tem uma classe equivalente, [`PID`](../api/movimento.md), com `controller_P()`, `controller_PD()` e `controller_PID(erro, dt)`; a diferença é que ela não satura a saída, o que fica a cargo do programa.
+Na implementação discreta, a cada quadro (passo $\Delta t$): a integral é a soma $\sum e_k \Delta t$ e a derivada é $(e_k - e_{k-1}) / \Delta t$. O controlador da aula (`tutoriais/aula5_controle/controlador.py`) recebe o $\Delta t$ explicitamente, satura a saída e limita a integral (**anti-windup**). Ele é curto de propósito, para ser lido e modificado nos exercícios. A RoverLib tem uma classe parecida, [`PID`](../api/movimento.md#roverlib.modules.movement.PID.PID), com `controller_P()`, `controller_PD()` e `controller_PID(erro, dt)`. As diferenças em relação ao controlador da aula:
+
+- os ganhos padrão são `kp=ki=kd=1`: `PID(kp=40)` **não** é um controlador P, porque ainda tem `ki=1` e `kd=1` (escreva `PID(kp=40, ki=0, kd=0)`, ou chame `controller_P()`);
+- ela não satura a saída, o que fica a cargo do programa;
+- o anti-windup limita a **integral do erro** a `[-max_I, max_I]` (padrão 100), e não a parcela $K_i \cdot \int e$;
+- o reinício é `reset()` (na aula, `reiniciar()`);
+- o `dt` é opcional: se for omitido, é medido com o relógio do sistema. Na primeira chamada (ou logo após `reset()`) sem `dt`, ainda não há intervalo medido, e a correção é só a parcela proporcional.
 
 ### Não linearidades do Rover
 
@@ -74,7 +80,7 @@ A simulação modela o Rover girando para centralizar um alvo 30° à direita: c
 
 Leitura do resultado:
 
-- o **P com ganho baixo** para antes do alvo: o comando cai abaixo da zona morta com 5,6° de erro;
+- o **P com ganho baixo** para antes do alvo: o comando $K_p e$ cai abaixo da zona morta por volta de 10° de erro, e o robô ainda gira um pouco por inércia (a resposta lenta do motor) até parar com 5,6°;
 - o **P com ganho alto** chega rápido, mas passa do alvo e oscila;
 - o **PI** elimina o erro final; com $K_i$ alto demais, ele passa do alvo e demora a voltar, porque a integral precisa "esvaziar" e a zona morta prende o robô;
 - o **PID** usa a derivada para amortecer, o que permite um $K_p$ maior sem sobressinal.
@@ -97,6 +103,19 @@ else:
 
 Com uma webcam no PC, os motores são simulados: mova uma bola vermelha diante da câmera e observe os comandos no terminal. No Rover, o robô gira para acompanhá-la. O $\Delta t$ é medido a cada quadro, porque a taxa real de processamento varia.
 
+O script vem com os ganhos do PI da simulação ($K_p = 40$, $K_i = 20$, $K_d = 0$, na linha `KP, KI, KD`). Na primeira vez no robô, prefira ganhos mais baixos (veja [No Rover](#no-rover)).
+
+### 3. Conferindo o sentido do giro
+
+Antes de soltar o Rover no chão, confira se ele gira para o lado certo. Com o Rover **suspenso** (rodas no ar), rode o `seguir_objeto.py` e coloque a bola vermelha no lado **direito** da imagem: o terminal mostra `erro` positivo, e a roda **esquerda** deve girar para a frente e a direita para trás (o Rover giraria para a direita, na direção da bola).
+
+Se as rodas girarem ao contrário, o robô vai fugir do objeto em vez de segui-lo. A causa mais provável são os motores esquerdo e direito trocados na ligação. Há duas correções:
+
+- trocar os pinos de `left` e `right` na seção `motors:` do `config_visao.yaml` (a correção recomendada, porque vale para todos os scripts);
+- ou inverter o sinal da correção no script: `rover.move.move(speed_right=u, speed_left=-u)`.
+
+Antes disso, confira com o `forward()` (aula 1) que as duas rodas giram para a frente. Se só uma girar para trás, inverta a ordem dos dois pinos daquele motor no `config_visao.yaml`.
+
 ## Exercícios
 
 ⭐ **1. Zona morta.** Na simulação, mude `ZONA_MORTA` para 0 e rode de novo. O P com $K_p=40$ ainda tem erro estacionário? Explique.
@@ -113,13 +132,14 @@ Com uma webcam no PC, os motores são simulados: mova uma bola vermelha diante d
 
 ## No Rover
 
-- Comece com ganhos baixos (por exemplo, $K_p = 30$, $K_i = 0$) e o Rover suspenso; aumente aos poucos.
+- Confira o sentido do giro com o Rover suspenso (item 3 da prática) antes de soltá-lo no chão.
+- Comece com ganhos mais baixos que os do script (por exemplo, $K_p = 30$, $K_i = 0$, em vez de 40 e 20) e o Rover suspenso; aumente aos poucos.
 - A zona morta real depende da bateria e do piso: meça o menor `move()` que faz o Rover girar e use o valor na simulação.
 - O processamento da imagem na Raspberry Pi é mais lento que no PC. Meça a taxa de quadros real e repita a sintonia com esse $\Delta t$.
-- O exemplo `folowCircle` do repositório aplica a mesma ideia com PID na posição e no raio da bola.
+- O exemplo `folowCircle` do repositório aplica uma ideia parecida, mais simples: usa só controle proporcional (`controller_P()`) na posição horizontal e no raio aparente da bola, sem estimar a distância.
 
 ## Para saber mais
 
 - ÅSTRÖM, K. J.; MURRAY, R. M. *Feedback Systems*, 2. ed., cap. 11 (controle PID) e cap. 10 (atrasos e robustez).
 - CORKE, Peter. *Robotics, Vision and Control*. 3. ed. Springer, 2023, cap. 15 (*visual servoing*).
-- Referência da API: [`Robot.move`](../api/movimento.md) e [`ProcessingImage`](../api/visao.md).
+- Referência da API: [`Robot.move`](../api/movimento.md#roverlib.modules.movement.robot.Robot.move) e [`ProcessingImage`](../api/visao.md#roverlib.modules.processing.processing_image.ProcessingImage).

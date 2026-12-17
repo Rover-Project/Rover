@@ -69,14 +69,22 @@ def quadrado(lado_s=2.0, velocidade=50):
     return passo * 4
 
 
+def tempo_volta(vel_d, vel_e):
+    """Tempo para uma volta completa (360°) com move(vel_d, vel_e), pelo modelo: 2*pi/omega."""
+    omega = (roda(vel_d) - roda(vel_e)) / BITOLA
+    return 2 * math.pi / abs(omega)
+
+
 if __name__ == "__main__":
     SAIDA.mkdir(exist_ok=True)
     print(f"Giro de 90° a velocidade 50 leva {tempo_para_girar(90):.2f} s pelo modelo.")
+    volta = tempo_volta(60, 40)
+    print(f"Uma volta completa com move(60, 40) leva {volta:.1f} s pelo modelo.")
 
     casos = {
         "quadrado ideal": dict(comandos=quadrado()),
         "quadrado, motor direito 5% mais lento": dict(comandos=quadrado(), fator_direita=0.95),
-        "círculo (direita 60, esquerda 40)": dict(comandos=[(60, 40, 6.0)]),
+        "círculo (direita 60, esquerda 40)": dict(comandos=[(60, 40, volta)]),
     }
 
     plt.figure(figsize=(7, 7))

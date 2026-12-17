@@ -64,7 +64,7 @@ pixel (220, 260) em BGR: B=39 G=19 R=201
 o mesmo pixel em HSV: H=177 (matiz, 0-179)  S=231 (saturação)  V=201 (brilho)
 ```
 
-O script salva a cena e um mosaico com os canais B, G, R, H, S e V em `aula3_imagem/saida/`. Observe no mosaico que o canal H destaca os objetos pela cor, independentemente do gradiente de luz do fundo.
+O script salva a cena e um mosaico com os canais B, G, R, H, S e V em `aula3_imagem/saida/`. Observe no mosaico que, nos objetos coloridos, o canal H fica quase uniforme apesar do gradiente de luz do fundo. No fundo cinza, porém, o H vira ruído: sem saturação, a matiz não está definida e qualquer pequena variação muda o seu valor. Por isso a segmentação limita também o S (e o V), e não só o H.
 
 ### 2. BGR x HSV sob iluminação variável
 
@@ -93,6 +93,8 @@ python aula3_imagem/ajuste_hsv.py
 
 Com uma webcam (ou no Rover), o script mostra a máscara ao vivo e controles deslizantes para os seis limites HSV. Use-o para descobrir a faixa de cor de um objeto real. Ele pede os frames diretamente em HSV com `camera.set_format("hsv")`.
 
+Para o vermelho, que fica nas duas pontas da escala de matiz, deixe **H mín maior que H máx** (os valores iniciais são 170 e 10). Nesse caso, o script une dois intervalos, [H mín, 179] e [0, H máx], como a função `segmentar_hsv()` do item anterior. Na cena sintética, só o intervalo 0–10 dá IoU de 0,60 para o círculo vermelho; os dois intervalos juntos dão 1,00.
+
 ## Exercícios
 
 ⭐ **1. Outras cores.** Altere `segmentar_hsv()` para segmentar o círculo azul e o quadrado verde da cena. Qual a faixa de matiz de cada um? *(Dica: imprima `hsv[y, x]` no centro de cada objeto.)*
@@ -109,7 +111,7 @@ Com uma webcam (ou no Rover), o script mostra a máscara ao vivo e controles des
 
 ## No Rover
 
-- A câmera do Rover (Arducam IMX519) tem foco automático; para objetos próximos, use a `AfCamera` ou o exemplo `continuousFocus`.
+- A câmera do Rover (Arducam IMX519) tem foco automático, mas a `rover.camera` criada pelo `config.yaml` é uma `Camera` comum, sem controle de foco. Para objetos próximos, crie uma `AfCamera` diretamente (`from roverlib.plugins.camera.autoFocus import AfCamera`), como no exemplo `continuousFocus`.
 - O ajuste `brightness` da câmera soma um valor fixo a cada pixel: valores pequenos (±0,1) já mudam bastante a segmentação.
 - Os frames chegam em BGR: confira com um objeto vermelho, que deve aparecer branco na máscara.
 
@@ -117,4 +119,4 @@ Com uma webcam (ou no Rover), o script mostra a máscara ao vivo e controles des
 
 - SZELISKI, R. *Computer Vision: Algorithms and Applications*, 2. ed., cap. 2 (formação da imagem e cor) e cap. 3 (processamento de imagens, morfologia).
 - GONZALEZ, Rafael C.; WOODS, Richard E. *Processamento Digital de Imagens*. 3. ed. Pearson, 2010, caps. 6 (cor) e 9 (morfologia).
-- Referência da API: [`ProcessingImage`](../api/visao.md) e [`Camera.set_format`](../api/camera.md).
+- Referência da API: [`ProcessingImage`](../api/visao.md#roverlib.modules.processing.processing_image.ProcessingImage) e [`Camera.set_format`](../api/camera.md#roverlib.plugins.camera.camera.Camera.set_format).

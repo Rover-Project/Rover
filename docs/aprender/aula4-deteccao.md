@@ -43,7 +43,7 @@ Ela vale 1 para o círculo perfeito, $\pi/4 \approx 0{,}785$ para o quadrado e d
 
 Cada pixel de borda "vota" em todos os círculos que poderiam passar por ele. Os votos são acumulados num espaço de parâmetros $(x_c, y_c, r)$, e os picos desse acumulador são os círculos mais prováveis. Na prática, o OpenCV usa o gradiente da borda para votar só na direção da normal, o que torna o cálculo viável.
 
-| | Hough | Contorno + circularidade |
+| | Hough | Contorno |
 |---|---|---|
 | Ideia | votação no espaço de parâmetros | geometria de uma região fechada |
 | Funciona com objeto parcialmente encoberto | sim | não (a região deixa de ser redonda) |
@@ -51,6 +51,8 @@ Cada pixel de borda "vota" em todos os círculos que poderiam passar por ele. Os
 | Precisão quando a máscara é limpa | boa | excelente |
 
 A RoverLib oferece os dois: `VisionModule.houghCircleDetect()` e `VisionModule.circleCannyDetect()`. Os exemplos `circleDetect` e `folowCircle` combinam ambos por votação.
+
+O `circleCannyDetect()` não usa a circularidade $4\pi A/P^2$ da seção anterior. Para cada contorno, ele compara a área $A$ com a área do menor círculo que envolve o contorno (`cv2.minEnclosingCircle`), $A_c = \pi r^2$, e escolhe o contorno com o menor erro $|A - A_c|/A_c$, desde que abaixo de 35%. A ideia é a mesma (medir o quanto a região se parece com um círculo), mas o critério dispensa o perímetro, que é a medida mais afetada pela "escada" da borda.
 
 ### Avaliando um detector
 
@@ -133,10 +135,10 @@ Com uma webcam ou no Rover, mostre uma bola ou tampa **vermelha** à câmera. O 
 
 - Use um objeto vermelho e fosco; superfícies brilhantes criam reflexos brancos que viram buracos na máscara.
 - Objetos muito próximos ficam desfocados: a câmera do Rover tem autofoco (veja o exemplo `continuousFocus`).
-- O tamanho aparente (raio em pixels) diminui com a distância: ele serve para estimar a distância ao objeto, como faz o exemplo `folowCircle`.
+- O tamanho aparente (raio em pixels) diminui com a distância, e por isso serve para estimar a distância ao objeto. O exemplo `folowCircle` usa essa ideia de forma direta: ele não calcula a distância, mas compara o raio aparente com um raio de referência e avança mais rápido quanto menor for a bola na imagem.
 
 ## Para saber mais
 
 - SZELISKI, R. *Computer Vision: Algorithms and Applications*, 2. ed., cap. 7 (detecção de características, transformada de Hough).
 - DUDA, Richard O.; HART, Peter E. Use of the Hough transformation to detect lines and curves in pictures. *Communications of the ACM*, v. 15, n. 1, 1972.
-- Referência da API: [`VisionModule`](../api/visao.md).
+- Referência da API: [`VisionModule`](../api/visao.md#roverlib.modules.vision.visionModule.VisionModule).

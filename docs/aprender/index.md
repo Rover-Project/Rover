@@ -37,7 +37,7 @@ Cada aula foi pensada para cerca de **2 horas**: 30 minutos de conceitos, 60 de 
 
     No PC, o terminal mostra os motores simulados. As figuras geradas pelas aulas são salvas na pasta `saida/` de cada aula.
 
-As aulas 1 e 2 leem o `tutoriais/config.yaml` (motores e Lidar); as aulas 3 a 6 leem o `tutoriais/config_visao.yaml`, que acrescenta a câmera. No Rover, os mesmos arquivos usam o hardware real; para rodar no robô sem mover as rodas, use `ROVER_SIMULATE=1 python ...`.
+Os scripts das aulas 1 e 2 leem o `tutoriais/config.yaml` (motores e Lidar). Nas aulas 3 a 6, só os scripts que usam a câmera ao vivo (`ajuste_hsv.py`, `camera_ao_vivo.py`, `seguir_objeto.py` e `main.py --real`) leem o `tutoriais/config_visao.yaml`, que acrescenta a câmera; os que usam cenas sintéticas não leem nenhum dos dois, e o `main.py` no mundo simulado usa o `config.yaml`. No Rover, os mesmos arquivos usam o hardware real; para rodar no robô sem mover as rodas, use `ROVER_SIMULATE=1 python ...`.
 
 ## Como as aulas são organizadas
 

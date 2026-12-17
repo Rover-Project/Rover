@@ -1,4 +1,4 @@
-# Configuração das aulas 3 a 6: motores, Lidar e câmera.
+# Configuração dos scripts com câmera ao vivo (aulas 3 a 6): motores, Lidar e câmera.
 # No PC, a câmera é a webcam (se houver); no Rover, a câmera do robô.
 
 motors:
@@ -16,3 +16,24 @@ camera:
   width: 640
   height: 480
   fps: 30
+
+# Pan-tilt da câmera: só para a extensão "Busca com a câmera" da aula 6.
+# Descomente para usar rover.pan_tilt (no PC, os servos são simulados).
+# As opções estão explicadas em docs/configuracao.md.
+# pan_tilt:
+#   address: 0x40
+#   simulate: auto
+#   pan:
+#     channel: 0
+#     trim: 0
+#     invert: true
+#     min: -50
+#     max: 50
+#     degrees_per_second: [125, 100]
+#     calibration_speed: 20
+#   tilt:
+#     channel: 1
+#     min: 45
+#     max: 135
+#     center: 90
+#     invert: false
