@@ -1,18 +1,15 @@
 from roverlib.modules.movement.PID import PID
 from roverlib.modules.movement.robot import Robot 
 from roverlib.modules.movement.motorCalibration import Calibration 
-from roverlib.utils.config_manager import Config 
-import time
-from pathlib import Path
+from roverlib.utils.config_manager import Config
 
 
 class decision:
-    def __init__(self):
-        config = Config(Path(__file__).parent / "config.yaml")
+    def __init__(self, config: Config):
         self.search_speed = 60 # Velocidade padrao de busca
-        self.motor_config = config.get("gpio")["motor"] # Arquivo de configuracao dos motores
-        self.line_speed = 40 # Velocidade utilizada para seguir a linha
-        self.height = 640 
+        self.motor_config = config.get("gpio")["motor"] # Configuracao dos motores (config.yaml do exemplo)
+        self.x_speed = 40 # Velocidade base para seguir a pista ou a linha
+        self.height = 640
         self.width = 640
         self.history = [] # memoria para corrigir um desvio de percurso
         self.max_history = 30 # Limite de deteccoes na memoria
@@ -29,15 +26,17 @@ class decision:
             )
         )
         
+        # Só o termo proporcional é usado (controller_P), por isso ki e kd ficam em zero
         self.pid_x = PID(
             kp=(self.x_speed / self.x_center),
-            ki=1,
-            kd=1
+            ki=0,
+            kd=0
         )
 
     def decide(self, frame, lr_lines: tuple, target_line, drive_mode: str):
-        # Se nao houver um modo selecionado
+        # Se nao houver um modo selecionado, o Rover fica parado
         if not drive_mode:
+            self.robot.stop()
             return "Selecione um modo", 0
         
         # Define o centro da camera para o calculo do erro
@@ -45,8 +44,8 @@ class decision:
 
         # Duas linhas paralelas (Estrada)
         if drive_mode == "road":
-            # Se a tupla de linhas left e right nao for none:
-            if lr_lines:
+            # Se pelo menos uma das linhas (esquerda ou direita) foi encontrada:
+            if lr_lines and (lr_lines[0] or lr_lines[1]):
                 left_line = lr_lines[0]
                 right_line = lr_lines[1]
 
@@ -102,8 +101,9 @@ class decision:
 
                 adjustment = self.pid_x.controller_P(erro)
 
-                self.left_s = (self.x_speed + adjustment)
-                self.right_s = (self.x_speed - adjustment)
+                # Mesma convencao do modo road: linha a direita (erro < 0) acelera a roda esquerda
+                self.left_s = (self.x_speed - adjustment)
+                self.right_s = (self.x_speed + adjustment)
 
             else: 
                 if not self.history:
@@ -118,3 +118,7 @@ class decision:
         direcao = "Frente" if erro < 10 and erro > -10 else ("Direita" if erro < 0 else "Esquerda")
 
         return direcao, erro
+
+    def cleanup(self):
+        # Para os motores e libera os pinos
+        self.robot.cleanup()

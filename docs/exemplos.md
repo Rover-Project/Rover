@@ -28,7 +28,7 @@ python -m examples.circleDetect.main
 | Exemplo | O que faz | Hardware |
 |---|---|---|
 | `circleDetect` | Detecta círculos **vermelhos** combinando Hough e contornos, com suavização entre frames (teste com uma bola ou tampa vermelha) | câmera ou webcam |
-| `lineDetect` | Segue uma pista (duas linhas) ou uma linha única com controle proporcional. **Com erro conhecido: ainda não funciona.** | câmera + motores |
+| `lineDetect` | Segue uma pista (duas linhas) ou uma linha única com controle proporcional. | câmera + motores |
 | `folowCircle` | Persegue uma bola vermelha com controle proporcional (P) na posição e no tamanho aparente (raio) do círculo | câmera + motores |
 | `objectDetection` | Detecta objetos com YOLOv8n (requer o extra `[ai]`) | câmera |
 | `mediaPiper` | Reconhecimento de gestos com MediaPipe (requer o extra `[ai]`). Exceção: é um script único, `testMediaPipe.py`, que lê a câmera pelo `rpicam-vid`, não usa a RoverLib e só roda na Raspberry Pi | câmera da Raspberry Pi |

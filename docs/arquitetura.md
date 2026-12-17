@@ -110,7 +110,7 @@ rover.move.move(speed_right=..., speed_left=...)   Robot         → velocidade 
 MotorDriver.set_movement(...) → Pin.pwm(...)   plugins motor/pin → sinal PWM na GPIO
 ```
 
-O exemplo `folowCircle` segue esse fluxo com as rodas; o `cameraTracking` faz o mesmo movendo só a câmera, com `rover.pan_tilt`. Veja [Exemplos](exemplos.md).
+Os exemplos `folowCircle` e `lineDetect` seguem esse fluxo com as rodas; o `cameraTracking` faz o mesmo movendo só a câmera, com `rover.pan_tilt`. Veja [Exemplos](exemplos.md).
 
 ## Estrutura de diretórios
 

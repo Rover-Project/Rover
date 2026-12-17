@@ -1,7 +1,5 @@
 # Script inicial para detecção de linhas 
 
-> **Aviso:** Este exemplo está com erro conhecido e ainda não funciona.
-
 O exemplo detecta linhas na imagem da câmera ao vivo e decide como mover o Rover, em dois modos: **road** (pista entre duas linhas) e **line** (uma única linha).
 
 **Só roda na Raspberry Pi**: usa a câmera da Raspberry Pi (`Camera`, Picamera2, com a imagem invertida verticalmente) em 640x640, sem fallback para webcam, e os motores do Rover.
@@ -19,7 +17,11 @@ O exemplo detecta linhas na imagem da câmera ao vivo e decide como mover o Rove
 
 - No modo **road**, as linhas são separadas em esquerda e direita, suavizadas com as últimas detecções e a pista entre elas é pintada de verde. No modo **line**, é desenhada a linha média.
 
-- O erro (distância entre o centro da imagem e o centro da pista ou da linha) é mostrado na tela e usado para ajustar a velocidade dos motores.
+- O erro (distância entre o centro da imagem e o centro da pista ou da linha, medida na base da imagem) é mostrado na tela e usado num controle proporcional: com a pista ou a linha à direita, a roda esquerda acelera e o Rover vira à direita. Os dois modos usam a mesma convenção.
+
+- Se nenhuma linha for encontrada, o Rover gira à direita procurando; se já tinha visto linhas antes, recua por 2 s. Sem modo selecionado (ou depois de `c`), os motores ficam parados, e ao encerrar com `q` eles são desligados.
+
+- Antes de soltar o Rover no chão, confira o sentido do giro com ele suspenso (rodas no ar): com a linha à direita da imagem, a roda esquerda deve girar mais rápido. Se acontecer o contrário, troque os pinos `left` e `right` em `gpio.motor`.
 
 - Teclas (na janela da imagem):
 

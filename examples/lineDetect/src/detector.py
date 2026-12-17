@@ -24,7 +24,7 @@ class LineDetectorApp:
             self.picam = None
 
         self.memoria = memory(frames_number=10)
-        self.decisao = decision()
+        self.decisao = decision(self.config)
 
     @staticmethod
     def roi_definition(img):
@@ -55,7 +55,10 @@ class LineDetectorApp:
             
             if 30 > abs_angle or abs_angle > 160: continue
             
-            parameters = np.polyfit((x1, x2), (y1, y2), 1)
+            # Ajusta x em função de y (x = slope * y + intercept). Assim uma linha vertical,
+            # o caso mais comum ao seguir uma linha, não gera inclinação infinita.
+            # O sinal de slope é o mesmo de dy/dx: negativo para a linha da esquerda.
+            parameters = np.polyfit((y1, y2), (x1, x2), 1)
             slope, intercept = parameters[0], parameters[1]
 
             if drive_mode == 'road':
@@ -76,12 +79,12 @@ class LineDetectorApp:
     @staticmethod
     def cat_x_linepoints(y_min, y_max, line_parameters):
         if line_parameters is None: return None
-        slope, intercept = line_parameters
+        slope, intercept = line_parameters # x = slope * y + intercept
         try:
-            x_start = int((y_min - intercept) / slope)
-            x_end = int((y_max - intercept) / slope)
+            x_start = int(slope * y_min + intercept)
+            x_end = int(slope * y_max + intercept)
             return [[x_start, y_min], [x_end, y_max]]
-        except:
+        except (TypeError, ValueError, OverflowError):
             return None
 
     def lineDetectHough(self, img, isCut=False):
@@ -105,7 +108,8 @@ class LineDetectorApp:
 
         if lines is not None:
             for line in lines:
-                x1, y1, x2, y2 = line[0]
+                # OpenCV 4 devolve (N, 1, 4) e o OpenCV 5 devolve (N, 4): reshape aceita os dois
+                x1, y1, x2, y2 = (int(v) for v in line.reshape(-1)[:4])
                 abs_angle = abs(math.degrees(math.atan2(y2 - y1, x2 - x1)))
                 if 30 < abs_angle < 160:
                     ajustadas.append([[x1, y1 + y_offset, x2, y2 + y_offset]])
@@ -191,6 +195,7 @@ class LineDetectorApp:
 
                     if line_points:
                         openCV.line(result, tuple(line_points[0]), tuple(line_points[1]), (255, 0, 0), 5)
+                        target_line = line_points # linha seguida no modo line
 
             direcao, erro = self.decisao.decide(frame, all_points, target_line, self.drive_mode)
 
@@ -219,6 +224,7 @@ class LineDetectorApp:
 
     def cleanup(self):
         print("\nA encerrar o sistema de navegação...")
+        self.decisao.cleanup() # para os motores
         if self.picam:
             self.picam.cleanup()
         openCV.destroyAllWindows()
