@@ -48,7 +48,7 @@ A malha aberta funciona enquanto o modelo é fiel ao robô. Na prática, ele nun
 - a relação entre PWM e velocidade não é linear (há uma zona morta perto de zero);
 - os erros de direção se **acumulam**: um desvio de 2° por giro vira 8° num quadrado.
 
-A `Calibration` da RoverLib compensa a primeira causa, multiplicando a velocidade de cada lado por um fator (`calibration.right` e `calibration.left` no `config.yaml`). Na versão atual, a calibração vale em `forward()`, `backward()` e `move()`, mas **não** em `turn_left()`, `turn_right()` e `turn_degrees()`, que mandam a mesma velocidade aos dois motores. As outras causas só se resolvem **medindo** o resultado, o que é o assunto das aulas 2 e 5.
+A `Calibration` da RoverLib compensa a primeira causa, multiplicando a velocidade de cada lado por um fator (`calibration.right` e `calibration.left` no `config.yaml`). A calibração vale em todos os comandos de movimento: `forward()`, `backward()`, `move()`, `turn_left()`, `turn_right()` e `turn_degrees()`. As outras causas só se resolvem **medindo** o resultado, o que é o assunto das aulas 2 e 5.
 
 !!! note "Um caso real no Rover"
     O servo do PAN da câmera é de rotação contínua: como as rodas, ele recebe uma velocidade e não informa a posição. Nos testes do projeto, estimar o ângulo por "velocidade × tempo" errou mais de 50° em poucos movimentos, porque a velocidade real variava com o esforço do cabo e com o tempo de partida do servo. É o mesmo fenômeno desta aula.
@@ -125,7 +125,7 @@ O script percorre um pentágono com `turn_degrees(72)`. O `turn_degrees()` não 
 
 - Comece com o Rover **suspenso** (rodas fora do chão) para conferir os sentidos de giro.
 - Meça `time_to_turn`: gire no próprio eixo com `turn_right(55)`, cronometre algumas voltas e divida pelo número de voltas. Use o valor medido em `turn_degrees()`. O valor padrão (12 s) é só um ponto de partida, e o valor medido só vale para a velocidade de giro usada na medida (`turn_speed`, que é 55 por padrão): se mudar `turn_speed`, meça de novo.
-- Ajuste `calibration` no `config.yaml` até o Rover andar reto por 2 m. Se ele puxa para a esquerda, o motor direito está mais rápido: reduza `calibration.right`. Lembre que essa calibração não corrige os giros no próprio eixo.
+- Ajuste `calibration` no `config.yaml` até o Rover andar reto por 2 m. Se ele puxa para a esquerda, o motor direito está mais rápido: reduza `calibration.right`. A mesma calibração vale nos giros no próprio eixo, então meça o `time_to_turn` depois de ajustá-la.
 - Compare o pentágono real com o previsto: a diferença é o erro da malha aberta.
 
 ## Para saber mais

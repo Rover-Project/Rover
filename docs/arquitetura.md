@@ -48,7 +48,7 @@ Plugins do mesmo tipo seguem uma **interface comum** (`MotorInterface`, `CameraI
 
 Os módulos combinam plugins em operações com significado para o aluno:
 
-- **`Robot`** cria dois drivers de motor e oferece `forward()`, `backward()`, `turn_left()`, `turn_right()`, `move()` (velocidade por lado) e `turn_degrees()`. A calibração de cada lado é aplicada em `forward()`, `backward()` e `move()`.
+- **`Robot`** cria dois drivers de motor e oferece `forward()`, `backward()`, `turn_left()`, `turn_right()`, `move()` (velocidade por lado) e `turn_degrees()`. A calibração de cada lado é aplicada em todos esses comandos.
 - **`PanTilt`** move a câmera com dois servos: o **PAN** (horizontal) é um servo de 360°, controlado por velocidade e tempo, como as rodas; o **TILT** (vertical) é um servo de 180°, controlado por ângulo, com limites para proteger o suporte.
 - **`PID`** implementa os controladores P, PD e PID usados nos exemplos de seguir linha e seguir objetos.
 - **`ProcessingImage`** e **`VisionModule`** são funções de visão computacional clássica (OpenCV): recebem um frame em BGR e devolvem máscaras, círculos detectados ou o desvio de uma linha. Não dependem de nenhuma câmera específica.

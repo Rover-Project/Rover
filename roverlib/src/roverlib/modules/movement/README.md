@@ -61,7 +61,7 @@ O Rover não tem encoder nas rodas, então o ângulo é estimado por tempo: `dur
 
 Motores iguais raramente giram na mesma velocidade. `Calibration(right, left)` multiplica a velocidade de cada lado: se o Rover puxa para a esquerda em `forward()`, o motor direito está mais rápido, então reduza `right` (ex.: `0.95`).
 
-A calibração é aplicada em `forward()`, `backward()` e `move()`. Os giros (`turn_left()`, `turn_right()` e `turn_degrees()`) enviam a mesma velocidade aos dois motores, sem calibração. No `config.yaml`:
+A calibração é aplicada em todos os comandos: `forward()`, `backward()`, `move()`, `turn_left()`, `turn_right()` e `turn_degrees()`. No `config.yaml`:
 
 ```yaml
 motors:

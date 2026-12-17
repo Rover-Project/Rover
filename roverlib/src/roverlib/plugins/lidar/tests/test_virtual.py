@@ -48,9 +48,18 @@ def test_sinal_fraco_e_invalido():
     assert not lidar.is_obstacle(100)
 
 
-def test_sem_start_gera_erro():
-    with pytest.raises(LidarNotStart):
-        VirtualLidar(verbose=False).get_read()
+def test_sem_start_nao_ha_leitura_como_no_lidar_real():
+    lidar = VirtualLidar(distance=20, verbose=False)
+    assert lidar.get_read() == (-1, -1, -1)
+    assert lidar.get_distance() is None
+    assert not lidar.is_obstacle(30)
+
+
+def test_depois_de_stop_mantem_a_ultima_leitura():
+    lidar = VirtualLidar(distance=20, verbose=False)
+    lidar.start()
+    lidar.stop()
+    assert lidar.get_distance() == 20
 
 
 def test_aceita_opcoes_do_lidar_real():

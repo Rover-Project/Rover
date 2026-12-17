@@ -92,6 +92,14 @@ def test_giros_no_proprio_eixo(robo):
     assert estado(robo) == (("FORWARD", 50), ("BACKWARD", 50))
 
 
+def test_giros_aplicam_calibracao():
+    r = Robot(right=(1, 2), left=(3, 4), calibration=Calibration(right=0.5, left=1), simulate=True)
+    r.turn_left(80)
+    assert estado(r) == (("BACKWARD", 80), ("FORWARD", 40))
+    r.turn_right(80)
+    assert estado(r) == (("FORWARD", 80), ("BACKWARD", 40))
+
+
 def test_duration_para_o_robo(robo, sem_espera):
     robo.forward(50, duration=2)
     assert sem_espera == [2]

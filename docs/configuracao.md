@@ -67,7 +67,7 @@ pan_tilt:
 |---|---|---|
 | `right` | `[17, 26]` | Pinos GPIO (numeração BCM) ligados às entradas IN3 e IN4 da ponte-H (motor direito) |
 | `left` | `[25, 16]` | Pinos GPIO ligados às entradas IN1 e IN2 (motor esquerdo) |
-| `calibration.right` / `calibration.left` | `1` | Multiplicam a velocidade de cada lado em `forward()`, `backward()` e `move()`. Se o Rover puxa para a esquerda em `forward()`, o motor direito está mais rápido: reduza `calibration.right` (ex.: `0.95`) |
+| `calibration.right` / `calibration.left` | `1` | Multiplicam a velocidade de cada lado em todos os comandos de movimento (inclusive os giros). Se o Rover puxa para a esquerda em `forward()`, o motor direito está mais rápido: reduza `calibration.right` (ex.: `0.95`) |
 | `pwm_frequency` | `1000` | Frequência do PWM, em Hz |
 | `simulate` | `auto` | `auto`: simula quando não há GPIO (PC). `true`: sempre simula. `false`: exige o hardware e gera erro se a GPIO não estiver disponível |
 

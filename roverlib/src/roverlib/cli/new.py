@@ -33,7 +33,8 @@ def new(name: str):
     if not template.is_dir():
         raise click.ClickException(
             "Template de projeto não encontrado na instalação da RoverLib. "
-            "Reinstale com: pip install --force-reinstall roverlib[cli]"
+            "Reinstale a partir do repositório clonado (na pasta onde está o Rover): "
+            "pip install --force-reinstall \"./Rover/roverlib[cli]\""
         )
 
     _copy_template(template, target)

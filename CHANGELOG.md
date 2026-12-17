@@ -77,6 +77,12 @@ Branch: `integration/merge-branches` (526 commits desde a 0.1.0).
 - `Camera.set_format()` não tinha efeito, e as conversões de cor supunham frames em RGB (eles chegam em BGR).
 - `PID`: `controller_PD()` calculava P + I em vez de P + D, não atualizava o tempo entre chamadas, e a integral não aceitava valores negativos. Agora a integral fica entre `-max_I` e `max_I`, `controller_PD()` e `controller_PID()` aceitam o `dt` como argumento (útil em simulações) e `reset()` reinicia o controlador. O exemplo `lidarAvoidance`, cuja integral ficava sempre em zero, passa a usar `ki=0` para manter o comportamento.
 - `autoFocus.py` não importava no PC (enums dependiam da `libcamera`).
+- `Robot.turn_left()`, `turn_right()` e `turn_degrees()` não aplicavam a calibração.
+- `VirtualLidar` lançava `LidarNotStart` antes de `start()`; agora se comporta como o Lidar real (`(-1, -1, -1)`, `None` e `False`).
+- `VisionModule.detect_obstacle()` com `color_range` também marcava pixels pretos.
+- Exemplo `lineDetect` não iniciava (config, velocidade e linha alvo) e, no modo linha, girava para o lado errado.
+- Exemplos `roverKeypadControl` e `roverTkControl` ignoravam a calibração (e o primeiro, a seção `camera`); `lidarAvoidance` ignorava a porta do Lidar no config e lia frames sem usá-los.
+- Mensagem do `rover new` sugeria `pip install roverlib[cli]`, que instala outro pacote do PyPI.
 
 ### Removido
 
@@ -104,7 +110,7 @@ Itens que dependem do robô físico (detalhes em `RoverLib_Testes_2026-11-13.pdf
 - Validar a compilação do plugin `pin` pelo `pip install` na Raspberry Pi e o `set_format()` com a câmera real.
 - Retestar o `circleDetect` com um objeto vermelho.
 
-Para publicar: merge na `main` (o site de documentação é publicado a partir dela), versão `0.2.0` no `pyproject.toml` e envio ao PyPI **só do código-fonte (sdist)**, para que o `pip` compile o plugin `pin` na Raspberry Pi.
+Para publicar: merge na `main` (o site de documentação é publicado a partir dela) e envio ao PyPI **só do código-fonte (sdist)**, para que o `pip` compile o plugin `pin` na Raspberry Pi.
 
 ## [0.1.0]
 

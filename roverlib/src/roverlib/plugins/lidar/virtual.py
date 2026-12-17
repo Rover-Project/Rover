@@ -2,7 +2,6 @@
 Lidar simulado, com a mesma interface de Lidar.
 Usado pelo Rover fora da Raspberry Pi (ou quando a simulação é pedida).
 """
-from .exceptions import LidarNotStart
 
 # Mesmos critérios do Lidar real
 _MIN_STRENGTH = 100
@@ -19,10 +18,10 @@ class VirtualLidar:
         lidar.set_distance(20)    # simula um obstáculo a 20 cm
         lidar.is_obstacle(30)     # True
 
-    Diferenças em relação ao `Lidar` real: a leitura está disponível logo após `start()`
-    (não é preciso esperar), e `get_read()`, `get_distance()` e `is_obstacle()` lançam
-    `LidarNotStart` se forem chamados antes de `start()` ou depois de `stop()`. Nessa
-    situação, o `Lidar` real não lança erro: devolve (-1, -1, -1), None e False.
+    Como no `Lidar` real, antes do primeiro `start()` não há leitura: `get_read()` devolve
+    (-1, -1, -1), `get_distance()` devolve None e `is_obstacle()` devolve False. Depois de
+    `stop()`, as funções continuam devolvendo a última leitura. A única diferença é que a
+    leitura simulada está disponível logo após `start()`, sem esperar o primeiro quadro.
     """
 
     def __init__(self, distance: float = 200, strength: int = 1000, temperature: float = 30.0,
@@ -37,6 +36,7 @@ class VirtualLidar:
         """
         self.verbose = verbose
         self._running = False
+        self._started = False # como no Lidar real, só há leitura depois do primeiro start()
         self._read = (int(distance), int(strength), float(temperature))
 
     def _log(self, msg):
@@ -54,6 +54,7 @@ class VirtualLidar:
     def start(self):
         """Inicia a simulação."""
         self._running = True
+        self._started = True
         self._log(f"[simulação] Lidar iniciado. Distância simulada: {self._read[0]} cm")
 
     def stop(self):
@@ -89,13 +90,11 @@ class VirtualLidar:
         Devolve a leitura simulada.
 
         Returns:
-            tuple: (distância em cm, força do sinal, temperatura do chip em °C).
-
-        Raises:
-            LidarNotStart: a simulação não foi iniciada com `start()` (ou já foi encerrada).
+            tuple: (distância em cm, força do sinal, temperatura do chip em °C), ou
+                (-1, -1, -1) se `start()` ainda não foi chamado, como no `Lidar` real.
         """
-        if not self._running:
-            raise LidarNotStart("O Lidar simulado não foi iniciado. Chame start().")
+        if not self._started:
+            return (-1, -1, -1)
         return self._read
 
     def get_distance(self, unit: str = "cm"):
@@ -106,12 +105,12 @@ class VirtualLidar:
             unit (str): unidade: `"cm"` (padrão), `"m"` ou `"mm"`.
 
         Returns:
-            float | None: a distância na unidade escolhida, ou None se a leitura não for
-            confiável (força do sinal abaixo de 100 ou igual a 65535, ou distância negativa).
+            float | None: a distância na unidade escolhida, ou None se ainda não houver
+            leitura (antes de `start()`) ou se ela não for confiável (força do sinal abaixo
+            de 100 ou igual a 65535, ou distância negativa).
 
         Raises:
             ValueError: `unit` não é "cm", "m" nem "mm".
-            LidarNotStart: a simulação não foi iniciada com `start()` (ou já foi encerrada).
         """
         factors = {"cm": 1, "m": 0.01, "mm": 10}
         if unit not in factors:
@@ -129,10 +128,8 @@ class VirtualLidar:
             limit_cm (float): distância limite, em centímetros. Padrão 30.
 
         Returns:
-            bool: True se houver uma leitura válida menor ou igual ao limite.
-
-        Raises:
-            LidarNotStart: a simulação não foi iniciada com `start()` (ou já foi encerrada).
+            bool: True se houver uma leitura válida menor ou igual ao limite
+                (False antes de `start()`).
         """
         distance = self.get_distance("cm")
         return distance is not None and distance <= limit_cm

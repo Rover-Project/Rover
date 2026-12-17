@@ -26,7 +26,7 @@ Se a temperatura do chip passar de 65 °C, o Lidar é desligado por segurança (
 
 Usado pelo `rover.lidar` fora da Raspberry Pi. A distância é a que você definir com `set_distance()`.
 
-Diferente do Lidar real, a leitura simulada já está disponível logo após `start()`. Por outro lado, antes de `start()` (ou depois de `stop()`) o `VirtualLidar` lança `LidarNotStart`, enquanto o Lidar real devolve `None`/`False`. Pelo `rover.lidar` isso não aparece, porque o `Rover` já chama `start()`.
+O `VirtualLidar` se comporta como o Lidar real: antes do primeiro `start()` não há leitura (`get_read()` devolve `(-1, -1, -1)`, `get_distance()` devolve `None` e `is_obstacle()` devolve `False`), e depois de `stop()` as funções devolvem a última leitura. A única diferença é que a leitura simulada já está disponível logo após `start()`, sem esperar o primeiro quadro. Pelo `rover.lidar` nada disso aparece, porque o `Rover` já chama `start()`.
 
 ```python
 rover.lidar.set_distance(20)     # simula um obstáculo a 20 cm

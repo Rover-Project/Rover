@@ -141,7 +141,7 @@ Diferenças em relação ao `Lidar` real:
 | Situação | `Lidar` | `VirtualLidar` |
 |---|---|---|
 | Logo após `start()` | ainda sem leitura: `None` / `False` / `(-1, -1, -1)` | a leitura já está disponível |
-| Antes de `start()` ou depois de `stop()` | não lança erro: os três métodos usam a última leitura recebida; sem nenhuma leitura, devolvem `(-1, -1, -1)`, `None` e `False` | `get_read()`, `get_distance()` e `is_obstacle()` lançam `LidarNotStart` |
+| Antes de `start()` ou depois de `stop()` | não lança erro: os três métodos usam a última leitura recebida; sem nenhuma leitura, devolvem `(-1, -1, -1)`, `None` e `False` | igual ao `Lidar`: antes do primeiro `start()`, `(-1, -1, -1)`, `None` e `False`; depois de `stop()`, a última leitura |
 | `change_config()`, `get_reads_until()`, métodos de buffer | existem | não existem |
 
 O `rover.lidar` usa o `VirtualLidar` automaticamente quando o `pyserial` ou a porta serial não estão disponíveis (PC), com `simulate: true` na seção `lidar:` ou com `ROVER_SIMULATE=1` (a variável só vale com `simulate: auto`). A distância inicial vem de `simulated_distance` (padrão 200 cm). O `rover.lidar` já vem iniciado.
@@ -153,7 +153,7 @@ Todas herdam de `RoverLibError`, exceto o `ValueError` de unidade inválida:
 | Exceção | Quando | Também é um |
 |---|---|---|
 | `LidarNotAvailable` | criar um `Lidar` sem o `pyserial` instalado | `HardwareNotAvailable`, `ModuleNotFoundError` |
-| `LidarNotStart` | a porta serial não abre no `start()`; `change_config()` ou `get_reads_until()` com o Lidar não iniciado; no `VirtualLidar`, leitura antes de `start()` | `RuntimeError` |
+| `LidarNotStart` | a porta serial não abre no `start()`; `change_config()` ou `get_reads_until()` com o Lidar não iniciado | `RuntimeError` |
 | `LidarDoNotRespond` | `get_reads_until()` não recebe nenhum byte até o `timeout` | `RuntimeError` |
 | `ValueError` | `get_distance()` com unidade diferente de `"cm"`, `"m"` e `"mm"`; `change_config()` com um nome que não é configuração da porta | — |
 

@@ -206,26 +206,17 @@ class VisionModule:
         if frame is None:
             return False, None
 
-        # Cor padrão: Vermelho (pode ser ajustado para o TCC)
-        if color_range is None:
-            # Vermelho tem dois intervalos em HSV
-            lower_red1 = numpy.array([0, 100, 100])
-            upper_red1 = numpy.array([10, 255, 255])
-            lower_red2 = numpy.array([160, 100, 100])
-            upper_red2 = numpy.array([180, 255, 255])
-        else:
-            lower_hsv, upper_hsv = color_range
-            lower_red1 = lower_hsv
-            upper_red1 = upper_hsv
-            lower_red2 = numpy.array([0, 0, 0]) # Ignora o segundo intervalo se um range específico for fornecido
-            upper_red2 = numpy.array([0, 0, 0])
-
         hsv = openCv.cvtColor(frame, openCv.COLOR_BGR2HSV)
 
-        # Cria as máscaras para os dois intervalos de vermelho
-        mask1 = openCv.inRange(hsv, lower_red1, upper_red1)
-        mask2 = openCv.inRange(hsv, lower_red2, upper_red2)
-        mask = mask1 + mask2
+        if color_range is None:
+            # Cor padrão: vermelho, que tem dois intervalos em HSV (início e fim da escala de matiz)
+            mask1 = openCv.inRange(hsv, numpy.array([0, 100, 100]), numpy.array([10, 255, 255]))
+            mask2 = openCv.inRange(hsv, numpy.array([160, 100, 100]), numpy.array([180, 255, 255]))
+            mask = openCv.bitwise_or(mask1, mask2)
+        else:
+            # Cor escolhida: um único intervalo
+            lower_hsv, upper_hsv = color_range
+            mask = openCv.inRange(hsv, numpy.array(lower_hsv), numpy.array(upper_hsv))
 
         # Aplica operações morfológicas para remover ruído
         mask = openCv.erode(mask, None, iterations=2) # type: ignore

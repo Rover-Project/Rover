@@ -144,7 +144,7 @@ upper = (85, 255, 255)
 obstacle, _ = vision.detect_obstacle(frame, color_range=(lower, upper))
 ```
 
-> **Atenção:** com `color_range`, o código atual troca o segundo intervalo por `[0, 0, 0]`–`[0, 0, 0]`, e esse intervalo também marca os pixels totalmente pretos. Em cenas com regiões pretas, elas podem ser contadas como obstáculo.
+Com `color_range`, só esse intervalo é usado. Para o vermelho, que fica nas duas pontas da escala de matiz (0–10 e 160–180), deixe `color_range` como `None`, que já considera os dois intervalos.
 
 **Retorna** `(detectado, frame_debug)`: `detectado` é `True` se houver obstáculo, e `frame_debug` é uma cópia com o objeto marcado. Se `frame` for `None`, devolve `(False, None)`.
 

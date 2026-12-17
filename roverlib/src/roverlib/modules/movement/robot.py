@@ -118,16 +118,16 @@ class Robot:
         """
         Gira o Rover para a esquerda no próprio eixo.
 
-        Os dois motores recebem a mesma velocidade `speed`: a calibração (`Calibration`)
-        não é aplicada nos giros, só em `forward`, `backward` e `move`.
+        A calibração (`Calibration`) é aplicada, como em `forward`, `backward` e `move`.
 
         Args:
             speed (float): Velocidade de 0 a 100
             duration (float, optional): Duração em segundos. Se None, gira indefinidamente.
         """
         
-        self.left_motor.set_movement(speed, "backward")
-        self.right_motor.set_movement(speed)
+        right_speed, left_speed = self.calibration.get_calibration(speed, speed)
+        self.left_motor.set_movement(left_speed, "backward")
+        self.right_motor.set_movement(right_speed)
         
         # Delimita movimento por um intervalo de tempo
         if duration is not None:
@@ -138,16 +138,16 @@ class Robot:
         """
         Gira o Rover para a direita no próprio eixo.
 
-        Os dois motores recebem a mesma velocidade `speed`: a calibração (`Calibration`)
-        não é aplicada nos giros, só em `forward`, `backward` e `move`.
+        A calibração (`Calibration`) é aplicada, como em `forward`, `backward` e `move`.
 
         Args:
             speed (float): Velocidade de 0 a 100
             duration (float, optional): Duração em segundos. Se None, gira indefinidamente.
         """
         
-        self.left_motor.set_movement(speed)
-        self.right_motor.set_movement(speed, "backward")
+        right_speed, left_speed = self.calibration.get_calibration(speed, speed)
+        self.left_motor.set_movement(left_speed)
+        self.right_motor.set_movement(right_speed, "backward")
         
         # Delimita movimento por um intervalo de tempo
         if duration is not None:
@@ -207,7 +207,7 @@ class Robot:
         Gira o robô no próprio eixo por uma quantidade de graus, estimada por tempo.
         Positivo para a direita, negativo para a esquerda. Com `degrees=0`, nada acontece.
 
-        Usa `turn_right`/`turn_left`, então a calibração (`Calibration`) não é aplicada.
+        Usa `turn_right`/`turn_left`, que aplicam a calibração (`Calibration`).
         O comando bloqueia o programa durante o giro e para os motores ao final.
 
         Args:
