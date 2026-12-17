@@ -18,6 +18,12 @@ cd examples/cameraTracking
 python main.py
 ```
 
+Ou, a partir da raiz do repositório:
+
+```bash
+python -m examples.cameraTracking.main
+```
+
 Na janela da imagem: `q` encerra e `c` centraliza a câmera.
 
 ## Como funciona

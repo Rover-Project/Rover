@@ -47,15 +47,19 @@ que fornece:
 - módulos de visão computacional
 
 # Como usar 
-o processo de utilização é simples. Dentro da pasta `examples`:
+Dentro da pasta do exemplo:
 
 ```bash
-python -m slideFocus.main
+cd examples/slideFocus
+python main.py
 ```
-Explicação:
-- ``python``: Roda o programa utilizando o python padrão da máquina ou do virtual env.
-- ``-m``: Parâmetro que informa que o programa deve ser executado como um môdulo python.
-- ``slideFocus.main``: caminho até o aquivo de execução.
+
+Ou, a partir da raiz do repositório:
+
+```bash
+python -m examples.slideFocus.main
+```
+
 
 # Manipulção do foco 
 Teclas de aceitas:

@@ -76,13 +76,16 @@ Desenho da detecção no frame
 ```
 
 # Como usar 
-o processo de utilização é simples. Dentro da pasta `examples`:
+Dentro da pasta do exemplo:
 
 ```bash
-python -m circleDetect.main camera
+cd examples/circleDetect
+python main.py
 ```
-Explicação:
-- ``python``: Roda o programa utilizando o python padrão da máquina ou do virtual env.
-- ``-m``: Parâmetro que informa que o programa deve ser executado como um môdulo python.
-- ``circleDetect.main``: caminho até o aquivo de execução.
-- ``camera``: parâmetro opcional que informa que tipo de camera deve usar dentre: webcam, camera, autofocus. Quando o parâmetro não é informado ele roda como a webcam.
+
+Ou, a partir da raiz do repositório:
+
+```bash
+python -m examples.circleDetect.main
+```
+

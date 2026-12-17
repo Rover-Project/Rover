@@ -13,3 +13,18 @@ avoidObject/
 └── src/
     ├── __init__.py
     └── avoider.py
+
+## Como executar
+
+Dentro da pasta do exemplo:
+
+```bash
+cd examples/lidarAvoidance
+python main.py
+```
+
+Ou, a partir da raiz do repositório:
+
+```bash
+python -m examples.lidarAvoidance.main
+```

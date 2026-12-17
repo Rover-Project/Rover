@@ -58,10 +58,17 @@ git clone "https://github.com/AbstractGleidson/Rover.git"
 
 4. Realize a configuração da roverlib como especificado no README da biblioteca.
 
-5. Execução: No terminal, dentro do diretório raiz do projeto, execute:
+5. Execução. Dentro da pasta do exemplo:
 
 ```bash
-python -m examples.lidarTest.lidarGraph.main
+cd examples/lidarGraph
+python main.py
+```
+
+Ou, a partir da raiz do repositório:
+
+```bash
+python -m examples.lidarGraph.main
 ```
 
 6. Interação: Uma janela do Matplotlib será aberta. O gráfico será atualizado automaticamente até que a janela seja fechada ou o processo interrompido com Ctrl+C.

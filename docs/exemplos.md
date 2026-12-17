@@ -12,11 +12,15 @@ Todo projeto criado com `rover new` traz exemplos curtos em `src/examples/`, pen
 
 ## Projetos completos
 
-A pasta [`examples/`](https://github.com/Rover-Project/Rover/tree/main/examples) do repositório traz aplicações maiores. Cada uma tem `main.py`, `config.yaml` e `src/`, e é executada dentro da sua pasta:
+A pasta [`examples/`](https://github.com/Rover-Project/Rover/tree/main/examples) do repositório traz aplicações maiores. Cada uma tem `main.py`, `config.yaml` e `src/`, e pode ser executada de dois jeitos:
 
 ```bash
+# dentro da pasta do exemplo
 cd examples/circleDetect
 python main.py
+
+# ou a partir da raiz do repositório
+python -m examples.circleDetect.main
 ```
 
 ### Visão computacional

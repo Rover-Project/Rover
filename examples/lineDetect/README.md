@@ -12,8 +12,15 @@
 
 - Uso
 
+Dentro da pasta do exemplo:
+
 ```bash
-python -m examples.lineDetect.main file
+cd examples/lineDetect
+python main.py
 ```
 
-file é o arquivo contido na pasta assets que deseja escolher para a detecção.
+Ou, a partir da raiz do repositório:
+
+```bash
+python -m examples.lineDetect.main
+```

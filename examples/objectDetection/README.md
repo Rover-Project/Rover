@@ -77,7 +77,14 @@ pip install ultralytics
 
 ### EXECUTANDO O SCRIPT
 
-Com a câmera devidamente conectada a Rasp, partindo da raiz do projeto, execute o seguinte comando:
+Com a câmera conectada à Raspberry Pi, execute dentro da pasta do exemplo:
+
+```bash
+cd examples/objectDetection
+python main.py
+```
+
+Ou, a partir da raiz do repositório:
 
 ```bash
 python -m examples.objectDetection.main

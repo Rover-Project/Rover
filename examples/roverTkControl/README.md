@@ -71,7 +71,14 @@ git clone "https://github.com/AbstractGleidson/Rover.git"
 
 4. Realize a configuração da roverlib como especificado no README da biblioteca.
 
-5. Do diretorio raiz, execute:
+5. Execução. Dentro da pasta do exemplo:
+
+```bash
+cd examples/roverTkControl
+python main.py
+```
+
+Ou, a partir da raiz do repositório:
 
 ```bash
 python -m examples.roverTkControl.main
