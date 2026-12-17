@@ -1,6 +1,7 @@
 import cv2 as openCv
 from pathlib import Path
 from roverlib.modules.movement.robot import Robot
+from roverlib.modules.movement.motorCalibration import Calibration
 from roverlib.plugins.camera.autoFocus import AfCamera
 from roverlib.utils.config_manager import Config
 
@@ -8,14 +9,29 @@ class KeypadController:
     def __init__(self, config_path: Path):
         self.config = Config(config_path)
         
-        # Configuração da câmera
-        self.height = 640
-        self.width = 640
-        self.camera = AfCamera(self.height, self.width)
-        
-        # Configuração dos motores
+        # Configuração da câmera (seção camera do config.yaml)
+        self.cam_config = self.config.get("camera", {}) or {}
+        resolution = self.cam_config.get("resolution", {}) or {}
+        self.height = resolution.get("h", 640)
+        self.width = resolution.get("w", 640)
+        self.camera = AfCamera(
+            self.height,
+            self.width,
+            horizontalFlip=self.cam_config.get("horizontal_flip", False),
+            verticalFlip=self.cam_config.get("vertical_flip", False),
+        )
+
+        # Configuração dos motores, com a calibração do config.yaml
         pins_motors = self.config.get("gpio")["motor"]
-        self.robot = Robot(left=pins_motors["left"], right=pins_motors["right"])
+        calibration = pins_motors.get("calibration", {}) or {}
+        self.robot = Robot(
+            left=pins_motors["left"],
+            right=pins_motors["right"],
+            calibration=Calibration(
+                right=calibration.get("right", 1),
+                left=calibration.get("left", 1),
+            ),
+        )
         
         # Estado inicial
         self.speed = 50 
@@ -23,6 +39,10 @@ class KeypadController:
     def run(self):
         try:
             self.camera.start()
+            # Ajustes de imagem do config.yaml (só depois de start())
+            self.camera.set_brightness(self.cam_config.get("brigh", 0))
+            self.camera.set_contrast(self.cam_config.get("contrast", 1))
+            self.camera.set_saturation(self.cam_config.get("saturation", 1))
             print("Câmera e motores iniciados. Pressione 'q' na janela de vídeo para sair.")
         except Exception as e:
             raise RuntimeError(f"Erro ao abrir câmera: {e}")

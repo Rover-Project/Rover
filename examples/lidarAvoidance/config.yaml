@@ -5,6 +5,10 @@ camera:
   saturation: 1
   contrast: 1
 
+lidar:
+  port: /dev/ttyAMA0 # UART da Raspberry Pi 5 (ative a porta serial no raspi-config)
+  baudrate: 115200
+
 gpio:
   motor:
     right: [17, 26] # in3, in4

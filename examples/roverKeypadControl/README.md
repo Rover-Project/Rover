@@ -1,7 +1,7 @@
 # RoverKeypadControl
 Um controle para o Rover via teclado, com a vizualização dos frames da câmera.
 
-A câmera é obrigatória: o exemplo usa a câmera da Raspberry Pi com autofoco (`AfCamera`, Picamera2) em 640x640, sem fallback para webcam. Por isso **só roda na Raspberry Pi**. As teclas são lidas pela janela da imagem, então ela precisa estar em foco.
+A câmera é obrigatória: o exemplo usa a câmera da Raspberry Pi com autofoco (`AfCamera`, Picamera2), sem fallback para webcam. Por isso **só roda na Raspberry Pi**. As teclas são lidas pela janela da imagem, então ela precisa estar em foco.
 
 # Estrutura 
 ```bash
@@ -21,9 +21,11 @@ Arquivo de configuração do hardware. Facilidando a manipulação dos parâmetr
 ```Yaml
 camera:
   fps: 30
-  resolution:
-    h: 4656
-    w: 3496
+  resolution: # tamanho da imagem mostrada na janela
+    h: 640
+    w: 640
+  vertical_flip: false
+  horizontal_flip: false
   brigh: 0 # Brilho
   contrast: 1 # Contraste 
   saturation: 1 # Saturação
@@ -37,11 +39,16 @@ gpio:
       left: 1
 ```
 Esse arquivo define:
+- ``camera``
+    - **resolution**: tamanho da imagem (`h` e `w`; padrão 640x640)
+    - **vertical_flip** / **horizontal_flip**: inverte a imagem, se a câmera estiver montada de outro jeito
+    - **brigh**, **contrast**, **saturation**: ajustes de imagem, aplicados depois de abrir a câmera
 - ``gpio.motor``
     - **right**: pinos de sinal do motor direito 
     - **left**: pinos de sinal do motor esquerdo
+    - **calibration**: fator de velocidade de cada lado, aplicado em todos os movimentos
 
-Hoje o exemplo só lê os pinos dos motores. A seção ``camera`` (incluindo a resolução 4656x3496) e a ``calibration`` dos motores não são usadas: a câmera abre sempre em 640x640, com os ajustes padrão.
+O ``fps`` não é usado pelo exemplo.
 
 # Dependências 
 Principais dependências utilizadas:

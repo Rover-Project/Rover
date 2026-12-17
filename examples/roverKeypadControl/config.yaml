@@ -1,8 +1,10 @@
 camera:
   fps: 30
-  resolution:
-    h: 4656
-    w: 3496
+  resolution: # tamanho da imagem mostrada na janela
+    h: 640
+    w: 640
+  vertical_flip: false
+  horizontal_flip: false
   brigh: 0 # Brilho
   contrast: 1 # Contraste 
   saturation: 1 # Saturação

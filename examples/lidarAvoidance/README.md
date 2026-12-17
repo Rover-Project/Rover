@@ -40,6 +40,10 @@ camera:
   saturation: 1
   contrast: 1
 
+lidar:
+  port: /dev/ttyAMA0 # UART da Raspberry Pi 5 (ative a porta serial no raspi-config)
+  baudrate: 115200
+
 gpio:
   motor:
     right: [17, 26] # in3, in4
@@ -50,11 +54,10 @@ gpio:
 ```
 
 - `gpio.motor`: pinos e calibração dos motores.
+- `lidar`: porta serial e velocidade do Lidar (padrão `/dev/ttyAMA0` a 115200 baud).
 - `camera`: só é usada no modo `"both"` (ver abaixo).
 
-O Lidar não é configurado pelo `config.yaml`: o exemplo sempre usa `/dev/ttyAMA0` a 115200 baud.
-
-O `main.py` cria o `ObstacleAvoider` com `avoid_type="only"` (só o Lidar). Com `avoid_type="both"`, também abre a câmera da Raspberry Pi, mas os frames ainda não são usados na decisão.
+O `main.py` cria o `ObstacleAvoider` com `avoid_type="only"` (só o Lidar). Com `avoid_type="both"`, também abre a câmera da Raspberry Pi e mostra a imagem numa janela, com a distância medida pelo Lidar (`q` na janela encerra). A decisão de desvio continua usando só o Lidar.
 
 ## Dependências
 

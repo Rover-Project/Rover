@@ -4,7 +4,7 @@
 
 Permite controlar dois motores DC conectados a uma **Raspberry Pi** através de uma **ponte H L298N** usando uma interface gráfica básica.
 
-A classe **Config** da roverlib carrega o `config.yaml`, de onde o exemplo lê os pinos dos motores (`gpio.motor.left` e `gpio.motor.right`). Com eles, a classe **Motor** cria a instância para controle dos motores, com velocidade inicial 5. A `calibration` e a seção `camera` do `config.yaml` não são usadas por este exemplo.
+A classe **Config** da roverlib carrega o `config.yaml`, de onde o exemplo lê os pinos dos motores (`gpio.motor.left` e `gpio.motor.right`) e a calibração (`gpio.motor.calibration`). Com eles, a classe **Motor** cria a instância para controle dos motores, com velocidade inicial 5. A seção `camera` do `config.yaml` não é usada por este exemplo.
 
 ```yaml
 camera:

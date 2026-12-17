@@ -5,6 +5,7 @@ else:  # python main.py, dentro da pasta do exemplo
     from src.motor import Motor # Classe que controla os motores
     from src.appControllerMotor import AppControllerMotor # Classe que cria uma interface basica de controle
 from roverlib.utils.config_manager import Config
+from roverlib.modules.movement.motorCalibration import Calibration
 from pathlib import Path
 
 if __name__ == "__main__":
@@ -15,12 +16,17 @@ if __name__ == "__main__":
     pins_motors = config.get("gpio")["motor"]
     letf = pins_motors["left"]
     right = pins_motors["right"]
-    
-    # Cria a instancia para controle dos motores
+    calibration = pins_motors.get("calibration", {}) or {}
+
+    # Cria a instancia para controle dos motores, com a calibração do config.yaml
     motor_controller = Motor(
         left_pins=letf,
         right_pins=right,
-        initial_speed=5
+        initial_speed=5,
+        calibration=Calibration(
+            right=calibration.get("right", 1),
+            left=calibration.get("left", 1),
+        ),
     )
 
     # Cria uma instancia para a parte grafica

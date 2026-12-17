@@ -42,8 +42,12 @@ class ObstacleAvoider:
             except Exception as e:
                 print(f"Aviso: Não foi possível iniciar a câmera: {e}")
 
-        # Inicialização do Lidar
-        self.lidar = Lidar()
+        # Inicialização do Lidar (seção lidar do config.yaml)
+        lidar_config = self.config.get("lidar", {}) or {}
+        self.lidar = Lidar(
+            port=lidar_config.get("port", "/dev/ttyAMA0"),
+            baudrate=lidar_config.get("baudrate", 115200),
+        )
         self.lidar.start()
 
         # Inicialização dos Motores
@@ -167,10 +171,17 @@ class ObstacleAvoider:
         
         while True:
             try:
+                dist, stren, temp = self.lidar.get_read()
+
+                # Modo "both": mostra a imagem da câmera com a distância medida pelo Lidar
                 if self.avoid_type == "both" and self.picam:
                     frame = self.picam.get_frame()
-
-                dist, stren, temp = self.lidar.get_read()
+                    if frame is not None:
+                        openCv.putText(frame, f"Lidar: {dist} cm", (10, 30),
+                                       openCv.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 255), 2)
+                        openCv.imshow("Rover - Lidar e camera", frame)
+                        if openCv.waitKey(1) & 0xFF == ord("q"):
+                            break
                 
                 if len(self.dist_history) > self.dist_history_limit:
                     self.dist_history.pop(0)
@@ -205,3 +216,4 @@ class ObstacleAvoider:
                 self.picam.cleanup()
             except Exception:
                 pass
+            openCv.destroyAllWindows()

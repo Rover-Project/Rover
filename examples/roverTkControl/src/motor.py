@@ -1,15 +1,17 @@
 from roverlib.modules.movement.robot import Robot
+from roverlib.modules.movement.motorCalibration import Calibration
 
 class Motor:
     """
     Classe para controlar os motores usando o Robot da RoverLib.
     """
-    def __init__(self, left_pins, right_pins, initial_speed=5):
+    def __init__(self, left_pins, right_pins, initial_speed=5, calibration=None):
         """
-        Inicializa o motor com os pinos e a velocidade inicial.
+        Inicializa o motor com os pinos, a velocidade inicial e a calibração
+        (`Calibration`; se None, os dois lados recebem a mesma velocidade).
         """
         # Criacao do motor.
-        self.motor = Robot(left=left_pins, right=right_pins)
+        self.motor = Robot(left=left_pins, right=right_pins, calibration=calibration)
         self._speed = initial_speed # Velocidade inicial
 
     @property
