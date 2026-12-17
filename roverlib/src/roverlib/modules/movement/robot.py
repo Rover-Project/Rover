@@ -40,6 +40,9 @@ class Robot:
                 None (padrão) -> usa os motores reais se a GPIO estiver disponível; senão, simula.
                 True -> sempre simula.
                 False -> exige os motores reais (erro se a GPIO não estiver disponível).
+
+        Raises:
+            MotorCreationError: `simulate=False`, mas a GPIO (plugin `pin`) não está disponível.
         """
 
         simulate = resolve_simulate(
@@ -114,7 +117,10 @@ class Robot:
     def turn_left(self, speed=50, duration=None):
         """
         Gira o Rover para a esquerda no próprio eixo.
-        
+
+        Os dois motores recebem a mesma velocidade `speed`: a calibração (`Calibration`)
+        não é aplicada nos giros, só em `forward`, `backward` e `move`.
+
         Args:
             speed (float): Velocidade de 0 a 100
             duration (float, optional): Duração em segundos. Se None, gira indefinidamente.
@@ -131,7 +137,10 @@ class Robot:
     def turn_right(self, speed=50, duration=None):
         """
         Gira o Rover para a direita no próprio eixo.
-        
+
+        Os dois motores recebem a mesma velocidade `speed`: a calibração (`Calibration`)
+        não é aplicada nos giros, só em `forward`, `backward` e `move`.
+
         Args:
             speed (float): Velocidade de 0 a 100
             duration (float, optional): Duração em segundos. Se None, gira indefinidamente.
@@ -196,7 +205,10 @@ class Robot:
     def turn_degrees(self, degrees: float, time_to_turn: float = 12, turn_speed: float = 55):
         """
         Gira o robô no próprio eixo por uma quantidade de graus, estimada por tempo.
-        Positivo para a direita, negativo para a esquerda.
+        Positivo para a direita, negativo para a esquerda. Com `degrees=0`, nada acontece.
+
+        Usa `turn_right`/`turn_left`, então a calibração (`Calibration`) não é aplicada.
+        O comando bloqueia o programa durante o giro e para os motores ao final.
 
         Args:
             degrees (float): ângulo do giro em graus (ex.: 90 ou -45).

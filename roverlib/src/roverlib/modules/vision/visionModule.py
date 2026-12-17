@@ -143,6 +143,8 @@ class VisionModule:
             tuple: `(desvio, frame_processado)`. `desvio` vai de -1.0 (linha toda à esquerda)
                 a 1.0 (toda à direita); 0.0 significa linha centralizada ou não encontrada.
                 `frame_processado` é uma cópia com as marcações, para visualização.
+                Se `frame` for None (por exemplo, falha na captura), devolve `(0.0, None)`:
+                verifique `frame_processado` antes de mostrá-lo com `cv2.imshow()`.
         """
         if frame is None:
             return 0.0, None
@@ -198,6 +200,8 @@ class VisionModule:
         Returns:
             tuple: `(detectado, frame_processado)`. `detectado` é True se houver obstáculo;
                 `frame_processado` é uma cópia com o objeto marcado, para visualização.
+                Se `frame` for None (por exemplo, falha na captura), devolve `(False, None)`:
+                verifique `frame_processado` antes de mostrá-lo com `cv2.imshow()`.
         """
         if frame is None:
             return False, None

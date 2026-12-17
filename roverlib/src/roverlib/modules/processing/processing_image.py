@@ -62,11 +62,15 @@ class ProcessingImage:
     @classmethod
     def color_segmentation(cls, img, low_color1=(0, 120, 70), upper_color1=(10, 255, 255), low_color2=(170, 120, 70), upper_color2=(180, 255, 255)):
         """
-        Separa os pixels de uma cor: a máscara fica branca (255) onde está a cor e preta (0) no resto.
+        Separa os pixels de uma cor: a máscara fica branca onde está a cor e preta no resto.
 
         A imagem é convertida para HSV e filtrada por dois intervalos de cor, porque o vermelho
         fica nas duas pontas da escala de matiz (0–10 e 170–180). Depois, a máscara é limpa
-        (remoção de ruído, preenchimento de buracos) e suavizada.
+        (remoção de ruído, preenchimento de buracos) e suavizada com um desfoque gaussiano.
+
+        Por causa do desfoque, a máscara não é só 0 e 255: as bordas das regiões ficam com
+        tons de cinza intermediários. Se precisar de uma máscara binária (só 0 e 255), aplique
+        um limiar, por exemplo `cv2.threshold(mascara, 127, 255, cv2.THRESH_BINARY)`.
 
         Por padrão, segmenta o **vermelho**. Para outra cor, passe os intervalos HSV do OpenCV
         (matiz 0–180, saturação e valor 0–255); por exemplo, para azul use
@@ -135,7 +139,8 @@ class ProcessingImage:
             upper_color2 (tuple): limite superior HSV do segundo intervalo. Padrão `(180, 255, 255)`.
 
         Returns:
-            numpy.ndarray: máscara do mesmo tamanho da imagem (branco = cor encontrada).
+            numpy.ndarray: máscara em tons de cinza, do mesmo tamanho da imagem (branco = cor
+                encontrada; as bordas têm tons intermediários, como em `color_segmentation()`).
         """
         
         # A máscara tem o mesmo tamanho da imagem recebida, para as coordenadas baterem com o frame

@@ -233,13 +233,23 @@ class AfCamera(Camera):
         )
 
     def lock_focus(self):
-        """Trava o foco na posição atual (modo `Manual`)."""
+        """
+        Trava o foco na posição atual (modo `Manual`).
+
+        Raises:
+            CameraNotStart: a câmera não foi iniciada com `start()`.
+        """
 
         self._valid()
         self.set_afMode(AfModeEnum.Manual) # muda o foco para foco manual, travando posição atual
 
     def unlock_focus(self):
-        """Destrava o foco, voltando ao foco contínuo."""
+        """
+        Destrava o foco, voltando ao foco contínuo.
+
+        Raises:
+            CameraNotStart: a câmera não foi iniciada com `start()`.
+        """
         self._valid()
         self.set_afMode(AfModeEnum.Continuous) # moda o foco para o foco continuo
 
@@ -249,8 +259,13 @@ class AfCamera(Camera):
 
         Útil quando a cena não muda: o foco é ajustado uma vez e não "respira" depois.
 
+        Bloqueia o programa durante `duration` segundos.
+
         Args:
             duration (float): tempo de ajuste, em segundos. Padrão 5.
+
+        Raises:
+            CameraNotStart: a câmera não foi iniciada com `start()`.
         """
 
         self._valid()

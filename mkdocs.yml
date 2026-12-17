@@ -61,6 +61,7 @@ plugins:
             show_root_heading: true
             show_root_full_path: false
             members_order: source
+            merge_init_into_class: true    # mostra os parâmetros do construtor (__init__) na classe
             filters: ["!^_"]               # oculta métodos privados
 
 nav:
@@ -87,4 +88,5 @@ nav:
       - Pan-tilt da câmera: api/pan_tilt.md
       - Sensores: api/sensores.md
       - Visão e processamento: api/visao.md
+      - GPIO (plugin pin): api/pin.md
       - Configuração e erros: api/utilitarios.md

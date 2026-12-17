@@ -71,8 +71,10 @@ class PanTilt:
             tilt_max (float): maior ângulo permitido do TILT. Padrão 180.
             tilt_center (float): ângulo do TILT com a câmera olhando para frente. Padrão 90.
             tilt_invert (bool): inverte o sentido do TILT, se `tilt_up()` abaixar a câmera.
-            pan_trim (float): velocidade (-1.0 a 1.0) em que o servo PAN fica realmente parado.
-                Ajuste se a câmera girar sozinha devagar após `stop_pan()`.
+            pan_trim (float): sinal (-1.0 a 1.0) em que o servo PAN fica realmente parado.
+                Ajuste se a câmera girar sozinha devagar após `stop_pan()`. Atenção à escala:
+                `pan_trim` vai de -1.0 a 1.0 (0.01 é um ajuste pequeno), enquanto a velocidade
+                de `pan()` vai de -100 a 100. Valores fora de -1.0 a 1.0 são limitados.
             pan_invert (bool): inverte o sentido do PAN, se `pan_right()` girar para a esquerda.
             pan_min (float): limite do giro para a esquerda, em graus (negativo). None = sem limite.
             pan_max (float): limite do giro para a direita, em graus. None = sem limite.
@@ -90,6 +92,13 @@ class PanTilt:
                 None (padrão) -> usa o PCA9685 se disponível; senão, simula.
                 True -> sempre simula.
                 False -> exige o hardware (erro se o PCA9685 não estiver disponível).
+
+        Raises:
+            ValueError: ângulos do TILT fora de `0 <= tilt_min <= tilt_center <= tilt_max <= 180`;
+                limites do PAN que não respeitam `pan_min <= 0 <= pan_max`; ou
+                `pan_degrees_per_second`/`pan_calibration_speed` menores ou iguais a zero.
+            PCANotAvailable: o hardware é usado (não simulado), mas o PCA9685 não pôde ser
+                acessado pelo I²C (por exemplo, `simulate=False` no PC).
         """
         if not (0 <= tilt_min <= tilt_center <= tilt_max <= 180):
             raise ValueError("Os ângulos do TILT devem respeitar 0 <= tilt_min <= tilt_center <= tilt_max <= 180.")
@@ -165,8 +174,12 @@ class PanTilt:
         """
         Gira a câmera na horizontal. O giro para sozinho ao chegar em `pan_min`/`pan_max`.
 
+        Com `duration`, o comando bloqueia o programa até o fim do giro (ou até o limite,
+        se chegar antes). Sem `duration`, retorna na hora e o giro continua em segundo plano.
+
         Args:
             speed (float): velocidade de -100 a 100. Positivo gira para a direita; negativo, para a esquerda.
+                Valores fora dessa faixa são limitados; 0 para o giro.
             duration (float, optional): tempo em segundos. Se informado, espera e para o giro ao final.
                 Sem duração, o PAN continua girando até `stop_pan()`, outro `pan()` ou o limite.
         """
@@ -202,23 +215,40 @@ class PanTilt:
             self.stop_pan()
 
     def pan_right(self, speed: float = 30, duration: float = None):
-        """Gira a câmera para a direita (velocidade de 0 a 100)."""
+        """
+        Gira a câmera para a direita. Equivale a `pan(abs(speed), duration)`.
+
+        Args:
+            speed (float): velocidade de 0 a 100 (o sinal é ignorado). Padrão 30.
+            duration (float, optional): tempo em segundos; se informado, bloqueia e para
+                o giro ao final. Sem duração, gira até `stop_pan()`, outro comando ou o limite.
+        """
         self.pan(abs(speed), duration)
 
     def pan_left(self, speed: float = 30, duration: float = None):
-        """Gira a câmera para a esquerda (velocidade de 0 a 100)."""
+        """
+        Gira a câmera para a esquerda. Equivale a `pan(-abs(speed), duration)`.
+
+        Args:
+            speed (float): velocidade de 0 a 100 (o sinal é ignorado). Padrão 30.
+            duration (float, optional): tempo em segundos; se informado, bloqueia e para
+                o giro ao final. Sem duração, gira até `stop_pan()`, outro comando ou o limite.
+        """
         self.pan(-abs(speed), duration)
 
     def pan_to(self, angle: float, speed: float = None) -> float:
         """
         Gira a câmera até um ângulo estimado (0° = frente, positivo = direita).
 
+        Bloqueia o programa até o fim do giro. Se a câmera já estiver a menos de 0,5° do
+        destino, ou com `speed=0`, não gira.
+
         Args:
             angle (float): ângulo desejado. É limitado ao intervalo [pan_min, pan_max].
             speed (float, optional): velocidade do giro (0 a 100). Padrão: a de calibração.
 
         Returns:
-            O ângulo de destino (após o limite).
+            float: o ângulo de destino (após o limite).
         """
         speed = abs(self.pan_calibration_speed if speed is None else speed)
         target = _clamp(float(angle), self.pan_min, self.pan_max)
@@ -234,10 +264,15 @@ class PanTilt:
     def pan_degrees(self, degrees: float, speed: float = None) -> float:
         """
         Gira a câmera por um ângulo aproximado, a partir da posição atual.
-        Positivo para a direita, negativo para a esquerda.
+        Positivo para a direita, negativo para a esquerda. Usa `pan_to()`, então também
+        bloqueia o programa até o fim do giro.
+
+        Args:
+            degrees (float): quanto girar, em graus. Com 0, nada acontece.
+            speed (float, optional): velocidade do giro (0 a 100). Padrão: a de calibração.
 
         Returns:
-            O ângulo de destino (após o limite).
+            float: o ângulo de destino (após o limite); com `degrees=0`, a posição atual.
         """
         if degrees == 0:
             return self.pan_position
@@ -283,12 +318,13 @@ class PanTilt:
 
         Args:
             angle (float): ângulo desejado. É limitado ao intervalo [tilt_min, tilt_max].
-            smooth (bool): se True, move aos poucos em vez de saltar direto.
+            smooth (bool): se True, move aos poucos em vez de saltar direto (bloqueia o
+                programa durante o movimento).
             step (float): tamanho de cada passo do movimento suave, em graus.
             delay (float): pausa entre os passos do movimento suave, em segundos.
 
         Returns:
-            O ângulo aplicado (após o limite).
+            float: o ângulo aplicado (após o limite).
         """
         target = _clamp(float(angle), self.tilt_min, self.tilt_max)
 
@@ -304,11 +340,29 @@ class PanTilt:
         return target
 
     def tilt_up(self, step: float = 10, smooth: bool = False):
-        """Inclina a câmera para cima em `step` graus."""
+        """
+        Inclina a câmera para cima em `step` graus, a partir do ângulo atual.
+
+        Args:
+            step (float): quantos graus subir. Padrão 10.
+            smooth (bool): se True, move aos poucos (veja `tilt_to()`).
+
+        Returns:
+            float: o ângulo aplicado (limitado a [tilt_min, tilt_max]).
+        """
         return self.tilt_to(self.tilt_angle + step, smooth=smooth)
 
     def tilt_down(self, step: float = 10, smooth: bool = False):
-        """Inclina a câmera para baixo em `step` graus."""
+        """
+        Inclina a câmera para baixo em `step` graus, a partir do ângulo atual.
+
+        Args:
+            step (float): quantos graus descer. Padrão 10.
+            smooth (bool): se True, move aos poucos (veja `tilt_to()`).
+
+        Returns:
+            float: o ângulo aplicado (limitado a [tilt_min, tilt_max]).
+        """
         return self.tilt_to(self.tilt_angle - step, smooth=smooth)
 
     @property
@@ -323,7 +377,14 @@ class PanTilt:
     # ---------- geral ----------
 
     def center(self, smooth: bool = False):
-        """Volta a câmera para a frente: PAN em 0° (estimado) e TILT no centro."""
+        """
+        Volta a câmera para a frente: PAN em 0° (estimado) e TILT no centro.
+
+        Bloqueia o programa enquanto o PAN gira até 0° (veja `pan_to()`).
+
+        Args:
+            smooth (bool): se True, o TILT volta aos poucos (veja `tilt_to()`).
+        """
         self.pan_to(0)
         self.tilt_to(self.tilt_center, smooth=smooth)
 

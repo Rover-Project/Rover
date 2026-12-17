@@ -66,14 +66,25 @@ class Rover:
         Monta o Rover a partir de dicionários de configuração (as mesmas seções do config.yaml).
         Passe None para não usar o componente.
 
+        A câmera, o Lidar e o pan-tilt são opcionais: se um deles falhar ao iniciar, um aviso
+        é exibido e o acesso a ele (`rover.camera`, por exemplo) gera `ComponentNotAvailable`.
+        Os motores são diferentes: uma falha ao criá-los não é convertida em
+        `ComponentNotAvailable`; o erro original é lançado pelo construtor.
+
         Args:
             motors (dict): right, left, calibration {right, left}, pwm_frequency, simulate
             camera (dict): width, height, fps, index, webcam, horizontal_flip, vertical_flip,
                            format, brightness, contrast, saturation
             lidar (dict): port, baudrate, simulate, simulated_distance
             pan_tilt (dict): address, simulate,
-                             pan {channel, trim, invert, min, max, degrees_per_second, calibration_speed},
-                             tilt {channel, min, max, center, invert, hold}
+                             pan {channel, trim, invert, min, max, degrees_per_second,
+                             calibration_speed, pulse},
+                             tilt {channel, min, max, center, invert, hold, pulse}
+
+        Raises:
+            MotorCreationError: `motors` pede os motores reais (`simulate: false`), mas a GPIO
+                não está disponível. Outros erros ao criar os motores também são lançados
+                sem conversão.
         """
         self._move = None
         self._camera = None
@@ -120,6 +131,20 @@ class Rover:
               tilt: {channel: 1}    # servo 180°
 
         Por compatibilidade com os exemplos, também aceita os motores em `gpio: motor:`.
+
+        Uma seção ausente desliga o componente; uma seção vazia (por exemplo, `camera:`)
+        usa os valores padrão. As chaves de cada seção estão descritas no construtor.
+
+        Args:
+            path (str | Path): caminho do arquivo YAML. Padrão: `"config.yaml"`.
+
+        Returns:
+            Rover: o Rover com os componentes configurados.
+
+        Raises:
+            FileNotFoundError: o arquivo `path` não existe.
+            MotorCreationError: a seção `motors` pede os motores reais, mas a GPIO não está
+                disponível (veja o construtor).
         """
         path = Path(path)
         if not path.exists():

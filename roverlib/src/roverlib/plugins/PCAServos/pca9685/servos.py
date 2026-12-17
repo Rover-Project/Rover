@@ -26,16 +26,31 @@ _DEFAULT_MAX_PULSE = 2500
 
 class PCAServos:
     """
-    Interface de alto nível para controle de servos via módulo PCA9685.
-    Utiliza as bibliotecas oficiais da Adafruit para resolver problemas de travamento.
+    Placa PCA9685, que gera os sinais PWM dos servos pelo barramento I²C.
+
+    Usa as bibliotecas da Adafruit e só funciona na Raspberry Pi. Normalmente quem cria
+    esta classe é o `PanTilt`; use-a diretamente só para controlar outros servos ligados
+    à placa, junto com `Servo` e `ContinuousServo`.
     """
-    
+
     def __init__(
         self,
         address: int = 0x40,
         bus: int = 1, # Mantido para compatibilidade, a Adafruit detecta o bus automaticamente via board
         frequency: float = _DEFAULT_FREQ_HZ,
     ) -> None:
+        """
+        Args:
+            address (int): endereço I²C da placa. Padrão 0x40.
+            bus (int): ignorado hoje: o barramento I²C é escolhido automaticamente
+                (pinos SCL/SDA da Raspberry Pi).
+            frequency (float): frequência do PWM, em Hz. Padrão 50, o valor usado
+                pelos servos comuns.
+
+        Raises:
+            PCANotAvailable: as bibliotecas da Adafruit não puderam ser carregadas (por
+                exemplo, no PC) ou a placa não respondeu no endereço informado.
+        """
         if not PCA_AVAILABLE:
             raise PCANotAvailable(
                 "PCA9685 indisponível: as bibliotecas da Adafruit (I²C) não puderam ser carregadas. "
@@ -51,7 +66,21 @@ class PCAServos:
             raise PCANotAvailable(f"Falha ao inicializar o PCA9685 da Adafruit: {e}") from e
 
     def get_servo(self, channel: int, min_pulse: int = _DEFAULT_MIN_PULSE, max_pulse: int = _DEFAULT_MAX_PULSE):
-        """Retorna a instância do servo Adafruit para o canal especificado."""
+        """
+        Devolve o servo (de posição) da Adafruit ligado a um canal, criando-o na primeira vez.
+
+        Normalmente não é preciso chamar este método: use a classe `Servo`.
+
+        Args:
+            channel (int): canal da placa (0 a 15).
+            min_pulse (int): pulso mínimo, em microssegundos (ângulo 0°). Padrão 500.
+            max_pulse (int): pulso máximo, em microssegundos (ângulo 180°). Padrão 2500.
+                Os pulsos só valem na primeira chamada para o canal; depois, o servo já
+                criado é devolvido sem mudanças.
+
+        Returns:
+            adafruit_motor.servo.Servo: o servo da Adafruit para o canal.
+        """
         if channel not in self.servos_instances:
             self.servos_instances[channel] = servo.Servo(
                 self.pca.channels[channel],
@@ -87,7 +116,16 @@ class PCAServos:
 
 class Servo:
     """
-    Abstração compatível com a sua interface antiga, mas que usa a Adafruit por trás.
+    Servo de posição (0 a 180°) ligado a um canal do PCA9685, como o TILT da câmera.
+
+    Exemplo:
+
+    ```python
+    with PCAServos() as pca:
+        tilt = Servo(pca, channel=1)
+        tilt.angle = 60     # vai para 60°
+        tilt.center()       # volta para 90°
+    ```
     """
     def __init__(
         self,
@@ -96,12 +134,28 @@ class Servo:
         min_pulse_us: int = _DEFAULT_MIN_PULSE,
         max_pulse_us: int = _DEFAULT_MAX_PULSE,
     ) -> None:
+        """
+        Args:
+            pca (PCAServos): a placa em que o servo está ligado.
+            channel (int): canal da placa (0 a 15).
+            min_pulse_us (int): pulso do ângulo 0°, em microssegundos. Padrão 500.
+            max_pulse_us (int): pulso do ângulo 180°, em microssegundos. Padrão 2500.
+        """
         self._pca = pca
         self._channel = channel
         self._adafruit_servo = pca.get_servo(channel, min_pulse_us, max_pulse_us)
 
     @property
     def angle(self) -> Optional[float]:
+        """
+        Ângulo do servo, em graus (0 a 180).
+
+        Ler devolve o último ângulo enviado (ou None se o sinal estiver desligado).
+        Atribuir um valor move o servo.
+
+        Raises:
+            ServoAngleError: ao atribuir um ângulo fora de 0 a 180°.
+        """
         return self._adafruit_servo.angle
 
     @angle.setter
@@ -125,7 +179,10 @@ class Servo:
 
 class ContinuousServo:
     """
-    Abstração para servo de rotação contínua 360° usando a biblioteca Adafruit.
+    Servo de rotação contínua (360°) ligado a um canal do PCA9685, como o PAN da câmera.
+
+    Um servo de rotação contínua não vai para um ângulo: ele gira com a velocidade
+    definida em `throttle` até receber outro valor.
     """
     def __init__(
         self,
@@ -135,6 +192,16 @@ class ContinuousServo:
         max_pulse_us: int = _DEFAULT_MAX_PULSE,
         neutral_pulse_us: int = 1500, # Mantido por compatibilidade
     ) -> None:
+        """
+        Args:
+            pca (PCAServos): a placa em que o servo está ligado.
+            channel (int): canal da placa (0 a 15).
+            min_pulse_us (int): pulso da velocidade máxima em um sentido, em microssegundos. Padrão 500.
+            max_pulse_us (int): pulso da velocidade máxima no outro sentido, em microssegundos. Padrão 2500.
+            neutral_pulse_us (int): ignorado hoje. O ponto parado fica no meio entre
+                `min_pulse_us` e `max_pulse_us`; para corrigir um servo que gira sozinho,
+                use o `pan_trim` do `PanTilt`.
+        """
         self._pca = pca
         self._channel = channel
         # Cria um servo de rotação contínua da Adafruit
@@ -148,6 +215,11 @@ class ContinuousServo:
 
     @property
     def throttle(self) -> float:
+        """
+        Velocidade do servo, de -1.0 a 1.0 (0 = parado; o sinal indica o sentido).
+
+        Atribuir um valor muda a velocidade; valores fora de -1.0 a 1.0 são limitados.
+        """
         return self._adafruit_servo.throttle
 
     @throttle.setter

@@ -135,6 +135,9 @@ class Camera(CameraInterface):
                 clareiam a imagem, com mais ruído.
 
         Para voltar à exposição automática, use `enable_exposure()`.
+
+        Atenção: o nome do primeiro parâmetro é escrito `expousure_us` (com "ou"). Se for
+        passá-lo pelo nome, use essa grafia: `cam.set_exposure(expousure_us=10000, gain=1.0)`.
         """
 
         self.picam2.set_controls(
@@ -371,5 +374,10 @@ class Camera(CameraInterface):
         return self.runing
 
     def cleanup(self):
-        """Para a câmera e libera os recursos. Pode ser chamado mais de uma vez."""
+        """
+        Para a captura. Pode ser chamado mais de uma vez.
+
+        Hoje equivale a `stop()`: a câmera para de capturar, mas não é fechada, e pode
+        ser iniciada de novo com `start()`.
+        """
         self.stop()

@@ -31,10 +31,22 @@ class Lidar():
     O TF-Luna mede a distância de um único ponto (à frente do sensor),
     entre 0,2 m e 8 m.
 
+    As leituras chegam por uma thread em segundo plano, iniciada por `start()`.
+    Logo após `start()` ainda não há leitura: `get_distance()` devolve None,
+    `is_obstacle()` devolve False e `get_read()` devolve (-1, -1, -1). Espere a
+    primeira leitura (cerca de 0,1 s) antes de tomar decisões.
+
+    Se a temperatura do chip passar de 65 °C, a leitura é encerrada e a porta é
+    fechada (como em `stop()`), com um aviso no terminal. A partir daí, os valores
+    ficam parados na última leitura; chame `start()` de novo para voltar a ler.
+
     Exemplo:
 
     ```python
+    import time
+
     with Lidar() as lidar:
+        time.sleep(0.1)     # espera a primeira leitura
         print(lidar.get_distance())
         if lidar.is_obstacle(30):
             print("Obstáculo a menos de 30 cm!")
@@ -52,15 +64,21 @@ class Lidar():
         timeout: int = 1 # 6º
     ):
         """
-        Realiza a configuração inicial do Lidar.
+        Realiza a configuração inicial do Lidar. A porta só é aberta em `start()`
+        (ou ao entrar no bloco `with`).
 
         Args:
-            port: recebe o arquivo de dispositivo com os pinos da GPIO
-            baudrate: Define a velocidade do sinal. Ambos os dispositivos devem trabalhar na mesma velocidade
-            parity: Não adiciona bit de paridade
-            stopbits: Um bit de duração lógica alta ao final de cada pacote
-            bytesize: Tamanho de cada pacote
-            timeout: Tempo máximo de espera pelo próximo pacote (segundos)
+            port (str): arquivo de dispositivo da porta serial em que o Lidar está ligado.
+                Padrão `'/dev/ttyAMA0'` (UART dos pinos GPIO da Raspberry Pi).
+            baudrate (int): velocidade da comunicação, em bits por segundo. Deve ser a mesma
+                configurada no sensor. Padrão 115200.
+            bytesize (int): quantidade de bits de dados em cada byte enviado. Padrão 8.
+            parity (str): bit de paridade: `'N'` (nenhum, padrão), `'E'` (par) ou `'O'` (ímpar).
+            stopbits (float): quantidade de bits de parada ao final de cada byte. Padrão 1.
+            timeout (int): tempo máximo de espera por dados em cada leitura, em segundos. Padrão 1.
+
+        Raises:
+            LidarNotAvailable: a biblioteca `pyserial` não está instalada.
         """
 
         if not availableSerial:
@@ -91,7 +109,13 @@ class Lidar():
 
     def start(self):
         """
-        Inicia o funcionamento do Lidar com as configurações estabelecidas
+        Abre a porta serial e inicia a leitura em segundo plano.
+
+        Retorna logo em seguida, antes da primeira leitura chegar (veja a descrição da classe).
+
+        Raises:
+            LidarNotStart: a porta serial não pôde ser aberta (não existe, está ocupada
+                ou houve falha física).
         """
         try:
             lidar = serial.Serial(
@@ -116,10 +140,10 @@ class Lidar():
 
     def is_open(self):
         """
-        Verifica o estado do Lidar
+        Verifica se a porta serial do Lidar está aberta.
 
         Returns:
-            Valor Bool: (True se ativo, false se nao)
+            bool: True se a porta estiver aberta; False se o Lidar não foi iniciado ou foi encerrado.
         """
         return self.lidar is not None and self.lidar.is_open
 
@@ -182,11 +206,13 @@ class Lidar():
 
     def get_read(self):
         """
-        Getter das leituras do Lidar
+        Devolve a última leitura completa do Lidar.
+
+        Não lança erro se o Lidar não foi iniciado (diferente do `VirtualLidar`).
 
         Returns:
-            Distância da superfície (cm), força do sinal e temperatura do chip (°C)
-            Nessa ordem. Retorna (-1, -1, -1) enquanto nenhuma leitura foi feita.
+            tuple: distância da superfície (cm), força do sinal e temperatura do chip (°C),
+            nessa ordem. Retorna (-1, -1, -1) enquanto nenhuma leitura foi feita.
         """
         return self._last_read
 
@@ -195,11 +221,15 @@ class Lidar():
         Retorna apenas a distância medida pelo Lidar.
 
         Args:
-            unit: Unidade da distância: "cm" (padrão), "m" ou "mm"
+            unit (str): unidade da distância: `"cm"` (padrão), `"m"` ou `"mm"`.
 
         Returns:
-            A distância na unidade escolhida, ou None se ainda não houver leitura
-            ou se a leitura não for confiável (sinal fraco ou saturado).
+            float | None: a distância na unidade escolhida, ou None se ainda não houver
+            leitura (por exemplo, logo após `start()` ou sem `start()`) ou se a leitura
+            não for confiável (sinal fraco ou saturado).
+
+        Raises:
+            ValueError: `unit` não é "cm", "m" nem "mm".
         """
         factors = {"cm": 1, "m": 0.01, "mm": 10}
         if unit not in factors:
@@ -216,10 +246,11 @@ class Lidar():
         Indica se existe um obstáculo à frente, mais perto que o limite.
 
         Args:
-            limit_cm: Distância limite em centímetros (padrão: 30 cm)
+            limit_cm (float): distância limite, em centímetros. Padrão 30.
 
         Returns:
-            True se houver uma leitura válida menor ou igual ao limite, False caso contrário.
+            bool: True se houver uma leitura válida menor ou igual ao limite; False caso
+            contrário, inclusive enquanto ainda não houver leitura.
         """
         distance = self.get_distance("cm")
         return distance is not None and distance <= limit_cm
@@ -245,11 +276,15 @@ class Lidar():
         Permite mudança nas configurações da porta serial do Lidar.
 
         Args:
-            **settings: Configurações a alterar (ex.: timeout=2, baudrate=115200).
-                         Sem argumentos, apenas retorna as configurações atuais.
+            **settings: configurações a alterar (ex.: timeout=2, baudrate=115200).
+                Sem argumentos, apenas retorna as configurações atuais.
 
         Returns:
-            dict com as configurações atuais (após a alteração)
+            dict: as configurações atuais (após a alteração).
+
+        Raises:
+            LidarNotStart: o Lidar não foi iniciado, ou a porta falhou ao aplicar as configurações.
+            ValueError: algum nome em `settings` não é uma configuração da porta serial.
         """
         if not self.is_open():
             raise LidarNotStart("O Lidar não foi iniciado")
@@ -286,7 +321,7 @@ class Lidar():
         Adquire a quantidade de bytes no buffer de entrada do lidar
 
         Returns:
-            in_buffer: Quantidade de bytes no buffer de entrada
+            int | None: quantidade de bytes no buffer de entrada, ou None se o Lidar não estiver aberto.
         """
         if self.is_open():
             return self.lidar.in_waiting
@@ -296,7 +331,7 @@ class Lidar():
         Adquire a quantidade de bytes no buffer de saida do lidar
 
         Returns:
-            out_buffer: Quantidade de bytes no buffer de saida
+            int | None: quantidade de bytes no buffer de saída, ou None se o Lidar não estiver aberto.
         """
         if self.is_open():
             return self.lidar.out_waiting
@@ -308,14 +343,14 @@ class Lidar():
         segundo plano estiver ativa, ela também consome os bytes da porta.
 
         Args:
-            quant: Quantidade de bytes esperados para encerrar a leitura
+            quant (int): quantidade de bytes esperados para encerrar a leitura.
 
         Returns:
-            Os bytes lidos até satisfeita a quantidade desejada
+            bytes: os bytes lidos (podem ser menos que `quant` se o timeout acabar antes).
 
         Raises:
-            LidarNotStart: RunTimeError pois o Lidar não foi iniciado corretamente
-            LidarNotRespond: O Lidar foi iniciado, mas não envia nenhum dado
+            LidarNotStart: o Lidar não foi iniciado.
+            LidarDoNotRespond: o Lidar foi iniciado, mas nenhum byte chegou até o timeout.
         """
         if not self.is_open():
             raise LidarNotStart("O Lidar não foi iniciado")

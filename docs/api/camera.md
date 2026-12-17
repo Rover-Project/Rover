@@ -10,6 +10,20 @@ Mais detalhes e exemplos no [README do plugin de câmera](https://github.com/Rov
 
 ::: roverlib.plugins.camera.autoFocus.AfCamera
 
+### Modos e velocidade do foco
+
+Usados nos parâmetros `afMode` e `afSpeed` da `AfCamera` e nos métodos `set_afMode()` e `set_afSpeed()`.
+
+```python
+from roverlib.plugins.camera.autoFocus import AfCamera, AfModeEnum, AfSpeedEnum
+
+cam = AfCamera(height=720, width=1280, afMode=AfModeEnum.Auto, afSpeed=AfSpeedEnum.Fast)
+```
+
+::: roverlib.plugins.camera.autoFocus.AfModeEnum
+
+::: roverlib.plugins.camera.autoFocus.AfSpeedEnum
+
 ::: roverlib.plugins.camera.webcam.Webcam
 
 ::: roverlib.plugins.camera.formats.CameraFormat

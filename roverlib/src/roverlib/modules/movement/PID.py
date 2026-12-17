@@ -26,12 +26,16 @@ class PID:
 
     def __init__(self, kp: float = 1, ki: float = 1, kd: float = 1, max_I: float = 100):
         """
+        Atenção: os três ganhos valem 1 por padrão. `PID(kp=40)` cria um controlador com
+        `ki=1` e `kd=1`, e não um controlador só proporcional. Informe `ki=0` e/ou `kd=0`
+        para desligar essas parcelas (ou use `controller_P`/`controller_PD`).
+
         Args:
-            kp (float): ganho proporcional.
-            ki (float): ganho integral.
-            kd (float): ganho derivativo.
+            kp (float): ganho proporcional. Padrão 1.
+            ki (float): ganho integral. Padrão 1.
+            kd (float): ganho derivativo. Padrão 1.
             max_I (float): limite do valor absoluto da integral do erro (anti-windup):
-                a integral fica entre -max_I e max_I.
+                a integral fica entre -max_I e max_I. Padrão 100.
         """
         self.kp = kp
         self.ki = ki
@@ -116,15 +120,30 @@ class PID:
         return self.kp * error + self.ki * self._integral + self.kd * derivative
 
     def set_kp(self, kp):
-        """Troca o ganho proporcional."""
+        """
+        Troca o ganho proporcional.
+
+        Args:
+            kp (float): novo ganho proporcional.
+        """
         self.kp = kp
 
     def set_ki(self, ki):
-        """Troca o ganho integral."""
+        """
+        Troca o ganho integral. A integral já acumulada é mantida (use `reset()` para zerá-la).
+
+        Args:
+            ki (float): novo ganho integral.
+        """
         self.ki = ki
 
     def set_kd(self, kd):
-        """Troca o ganho derivativo."""
+        """
+        Troca o ganho derivativo.
+
+        Args:
+            kd (float): novo ganho derivativo.
+        """
         self.kd = kd
 
     def reset(self):

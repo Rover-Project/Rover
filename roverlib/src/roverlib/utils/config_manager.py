@@ -50,8 +50,16 @@ class Config:
             key (str): nome da seção, por exemplo `"camera"`.
             default: valor devolvido se a seção não existir. Padrão None.
 
+        Atenção: `default` só é usado quando a seção não existe no arquivo. Uma seção
+        presente mas vazia (por exemplo, a linha `camera:` sem nada abaixo) devolve None,
+        e não `default`. Para sempre receber um dicionário, use `config.get("camera") or {}`.
+
         Returns:
-            O valor da seção (normalmente um dicionário), ou `default`.
+            O valor da seção (normalmente um dicionário), None se a seção estiver vazia,
+            ou `default` se ela não existir.
+
+        Raises:
+            FileNotFoundError: o arquivo não existe.
         """
         return self.load().get(key, default)
 
@@ -64,6 +72,10 @@ class Config:
 
         Args:
             config_write (dict): seções a gravar, por exemplo `{"pid": {"kp": 0.5}}`.
+
+        Raises:
+            FileNotFoundError: o arquivo não existe (ele é lido antes da gravação, então
+                `setConfig` não cria um arquivo novo).
         """
         config = dict(self.load())
 
