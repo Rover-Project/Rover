@@ -208,16 +208,21 @@ class Rover:
             verticalFlip=bool(options.get("vertical_flip", False)),
         )
 
-        # Formato de cor (Camera e Webcam): bgr (padrão), rgb, gray ou hsv
-        if options.get("format") is not None:
-            cam.set_format(options["format"])
+        try:
+            # Formato de cor (Camera e Webcam): bgr (padrão), rgb, gray ou hsv
+            if options.get("format") is not None:
+                cam.set_format(options["format"])
 
-        # Ajustes de imagem existem apenas na câmera da Raspberry Pi
-        for key, method in (("brightness", "set_brightness"),
-                            ("contrast", "set_contrast"),
-                            ("saturation", "set_saturation")):
-            if key in options and hasattr(cam, method):
-                getattr(cam, method)(options[key])
+            # Ajustes de imagem existem apenas na câmera da Raspberry Pi
+            for key, method in (("brightness", "set_brightness"),
+                                ("contrast", "set_contrast"),
+                                ("saturation", "set_saturation")):
+                if key in options and hasattr(cam, method):
+                    getattr(cam, method)(options[key])
+        except Exception:
+            # Valor inválido no config: fecha a câmera já aberta antes de repassar o erro
+            cam.cleanup()
+            raise
 
         return cam
 

@@ -332,13 +332,19 @@ class Camera(CameraInterface):
 
         openCV.destroyAllWindows()
 
-    def get_video(self, file:str, t:float):
+    def get_video(self, file:str, t:float, preview: bool = True):
         """
-        Grava um vídeo H.264 por um tempo fixo, com pré-visualização na tela.
+        Grava um vídeo H.264 por um tempo fixo, em qualidade alta.
+
+        Bloqueia o programa durante a gravação. Ao terminar, a câmera continua
+        capturando, e `get_frame()` volta a funcionar normalmente.
 
         Args:
             file (str): caminho do arquivo de vídeo (ex.: `"video.h264"`).
             t (float): duração da gravação, em segundos.
+            preview (bool): mostra uma janela de pré-visualização durante a gravação.
+                Precisa de tela (monitor ou VNC); por SSH sem tela, use `preview=False`.
+                Padrão True.
 
         Raises:
             CameraNotStart: a câmera não foi iniciada com `start()`.
@@ -346,13 +352,20 @@ class Camera(CameraInterface):
         if not self.runing:
             raise CameraNotStart("Câmera não iniciada")
 
-        self.picam2.start_preview(Preview.QTGL) # Inicia pre-vizualização
+        if preview:
+            self.picam2.start_preview(Preview.QTGL) # Inicia pre-vizualização
         encoder = H264Encoder() # Encoder h264
         output = FileOutput(file) # Saida para o arquivo
 
-        self.picam2.start_recording(encoder, output, Quality.HIGH) #  inicia gravação
-        sleep(t) # Tempo de gravação
-        self.picam2.stop_recording() # termina gravação
+        try:
+            # quality é argumento nomeado: o 3º parâmetro posicional da Picamera2 é o pts
+            self.picam2.start_recording(encoder, output, quality=Quality.HIGH) # inicia gravação
+            sleep(t) # Tempo de gravação
+        finally:
+            self.picam2.stop_recording() # termina gravação (também para a câmera)
+            if preview:
+                self.picam2.stop_preview() # fecha a janela de pré-visualização
+            self.picam2.start() # volta a capturar, para get_frame() continuar funcionando
 
     def metadata(self):
         """
@@ -375,9 +388,11 @@ class Camera(CameraInterface):
 
     def cleanup(self):
         """
-        Para a captura. Pode ser chamado mais de uma vez.
+        Para a captura e fecha a câmera, liberando-a para outros programas.
+        Pode ser chamado mais de uma vez.
 
-        Hoje equivale a `stop()`: a câmera para de capturar, mas não é fechada, e pode
-        ser iniciada de novo com `start()`.
+        Depois de `cleanup()`, esta instância não pode ser iniciada de novo: crie
+        outra `Camera`. Para só pausar a captura, use `stop()`.
         """
         self.stop()
+        self.picam2.close() # libera a câmera (seguro chamar mais de uma vez)

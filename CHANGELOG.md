@@ -83,6 +83,11 @@ Branch: `integration/merge-branches` (526 commits desde a 0.1.0).
 - Exemplo `lineDetect` não iniciava (config, velocidade e linha alvo) e, no modo linha, girava para o lado errado.
 - Exemplos `roverKeypadControl` e `roverTkControl` ignoravam a calibração (e o primeiro, a seção `camera`); `lidarAvoidance` ignorava a porta do Lidar no config e lia frames sem usá-los.
 - Mensagem do `rover new` sugeria `pip install roverlib[cli]`, que instala outro pacote do PyPI.
+- `Camera.get_video()` passava a qualidade no lugar do `pts` e deixava a câmera parada depois da gravação; agora a câmera continua capturando, e o preview é opcional (`preview=False` para uso sem tela).
+- `Camera.cleanup()` não fechava a câmera; agora a libera para outros programas. `Rover` fecha a câmera se um ajuste do config for inválido.
+- `AfCamera.set_focus_position()` não registrava o modo manual.
+- Exemplo `objectDetection` não acionava os motores; agora persegue ou desvia do objeto mais próximo, começa pausado (`c` inicia, `p` pausa) e não exporta o modelo a cada execução.
+- Exemplo `mediaPiper` dependia da API antiga `mp.solutions` para desenhar a mão.
 
 ### Removido
 

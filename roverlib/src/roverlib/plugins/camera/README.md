@@ -60,7 +60,7 @@ roverlib/plugins/camera/
 - `numpy`
 - Módulo interno `roverlib.modules.processing.processing_image` (usado para o corte por ROI)
 - Para `AfCamera`: um módulo de câmera com autofoco
-- Para `get_picture` e `get_video`: ambiente gráfico (monitor, VNC ou X11), pois ambos abrem janelas
+- Para `get_picture` e para `get_video` com `preview=True`: ambiente gráfico (monitor, VNC ou X11), pois abrem janelas
 
 **No PC (`Webcam`)**
 
@@ -138,7 +138,7 @@ No construtor, a câmera já é configurada com exposição automática (`AeEnab
 |--------|-----------|
 | `start()` | Inicia a câmera. Chamadas repetidas são ignoradas |
 | `stop()` | Para a câmera. Pode ser reiniciada com `start()` |
-| `cleanup()` | Libera os recursos (chama `stop()`) |
+| `cleanup()` | Para a captura e fecha a câmera, liberando-a para outros programas. Depois disso, crie outra `Camera` para capturar de novo |
 | `isRunning() -> bool` | Indica se a câmera está ativa |
 
 **Ajustes de imagem**
@@ -163,7 +163,7 @@ Valores fora do intervalo lançam `ValueError`. Para visão computacional, ajust
 | `get_frame()` | Retorna um frame (`numpy.ndarray`), já cortado pela ROI, se definida |
 | `get_frame_time()` | Retorna a tupla `(frame, timestamp)`, com o timestamp de `time.time()` |
 | `get_picture(file)` | Abre uma janela com a imagem ao vivo e salva o frame em `file` quando a tecla **`s`** é pressionada |
-| `get_video(file, t)` | Grava `t` segundos de vídeo H.264 (qualidade alta) em `file`, com preview em janela |
+| `get_video(file, t, preview=True)` | Grava `t` segundos de vídeo H.264 (qualidade alta) em `file`. Com `preview=True`, mostra uma janela durante a gravação (precisa de tela); use `preview=False` por SSH. Ao terminar, a câmera continua capturando |
 | `metadata()` | Retorna os metadados do último frame (exposição, ganho, temperatura de cor, posição da lente etc.) |
 
 **Região de interesse e formato**

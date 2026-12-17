@@ -184,10 +184,12 @@ class AfCamera(Camera):
         if position < 0:
             raise ValueError("A posição para o foco deve ser positiva")
 
-        # Configura a posição do foco
+        # Configura a posição do foco e registra o novo modo, para os outros métodos
+        # (como stop_autofocus_cycle) saberem que a câmera está em foco manual
+        self.afMode = AfModeEnum.Manual
         self.picam2.set_controls(
             {
-                "AfMode": controls.AfModeEnum.Manual,
+                "AfMode": self.afMode,
                 "LensPosition": position
             }
         )

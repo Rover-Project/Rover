@@ -14,13 +14,18 @@ from roverlib.modules.movement import robot as robot_module
 
 
 class FakeCamera:
+    instances = []
+
     def __init__(self, **kwargs):
         self.kwargs = kwargs
         self.brightness = None
         self.format = None
         self.cleaned = False
+        FakeCamera.instances.append(self)
 
     def set_brightness(self, value):
+        if not -1.0 <= value <= 1.0:  # mesma faixa da Camera real
+            raise ValueError("brilho fora da faixa")
         self.brightness = value
 
     def set_format(self, value):
@@ -264,6 +269,18 @@ def test_component_not_available_e_erro_da_roverlib():
     from roverlib.exceptions import RoverLibError
     assert issubclass(ComponentNotAvailable, RoverLibError)
     assert issubclass(ComponentNotAvailable, RuntimeError)   # compatível com quem tratava RuntimeError
+
+
+def test_ajuste_invalido_fecha_a_camera(tmp_path):
+    FakeCamera.instances.clear()
+    rover = Rover.from_config(escrever_config(tmp_path, """
+        camera:
+          brightness: 5
+    """))
+    with pytest.raises(ComponentNotAvailable):
+        rover.camera
+    assert FakeCamera.instances and FakeCamera.instances[-1].cleaned
+    rover.cleanup()
 
 
 def test_formato_da_camera_pelo_config(tmp_path):
