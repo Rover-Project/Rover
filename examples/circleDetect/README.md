@@ -27,20 +27,32 @@ Arquivo de configuração da câmera. Facilidando a manipulação dos parâmetro
 
 ```Yaml
 camera:
-  resolution:
-    h: 640
-    w: 640
   fps: 30
+  vertical_flip: false    # true se a imagem aparecer de cabeça para baixo
+  horizontal_flip: false  # true se a imagem aparecer espelhada
   brigh: 0.25
-  contrast: 1
   saturation: 1
+  contrast: 1
 ```
 Esse arquivo define:
-- resolução da câmera
 - taxa de frames
+- inversão vertical e horizontal da imagem
 - brilho
 - contraste
 - saturação
+
+A resolução não está no config: o exemplo usa 640x640. Se quiser mudá-la, acrescente `resolution: {h: ..., w: ...}` dentro de `camera`.
+
+Os flips, o brilho, o contraste e a saturação valem só para a câmera da Raspberry Pi; na webcam são ignorados.
+
+## Câmera
+
+Não há opção para escolher a câmera. O exemplo tenta, nesta ordem:
+1. `AfCamera` (câmera da Raspberry Pi com autofoco contínuo);
+2. `Camera` (câmera da Raspberry Pi sem autofoco);
+3. `Webcam` (no PC).
+
+Assim, roda tanto na Raspberry Pi quanto no PC com uma webcam.
 
 # Dependências 
 Principais bibliotecas utilizadas:
@@ -62,7 +74,7 @@ O fluxo principal da aplicação é:
 ```bash
 Captura do frame
         ↓
-Segmentação por cor
+Segmentação por cor dupla (imagem original + cópia escurecida com gamma=1.9)
         ↓
 Detecção de círculo (Hough)
         ↓

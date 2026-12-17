@@ -4,7 +4,25 @@
 
 Permite controlar dois motores DC conectados a uma **Raspberry Pi** através de uma **ponte H L298N** usando uma interface gráfica básica.
 
-A função **Config()** permite o carregamento das informações usadas para calibração dos motores. Com o objeto instanciado a partir dela, definimos os pinos dos motores e com a função **Motor()**, a instância para controle dos motores.
+A classe **Config** da roverlib carrega o `config.yaml`, de onde o exemplo lê os pinos dos motores (`gpio.motor.left` e `gpio.motor.right`). Com eles, a classe **Motor** cria a instância para controle dos motores, com velocidade inicial 5. A `calibration` e a seção `camera` do `config.yaml` não são usadas por este exemplo.
+
+```yaml
+camera:
+  fps: 30
+  brigh: 0.25
+  saturation: 1
+  contrast: 1
+
+gpio:
+  motor:
+    right: [17, 26] # in3, in4
+    left: [25, 16] # in1, in2
+    calibration:
+      right: 1
+      left: 1
+```
+
+No PC, os motores são simulados (os comandos aparecem no terminal), então a interface pode ser testada sem a Raspberry Pi.
 
 Posteriormente, chamamos **AppControllerMotor()** para instanciar um objeto app que cria automaticamente a interface utilizada no controle dos motores.
 
@@ -24,7 +42,7 @@ O código foi dividido em duas classes com responsabilidades bem definidas:
 
 **Responsabilidade**: Gerenciar a Interface Gráfica (Tkinter) e a Lógica de eventos dos botões.
 
-- Cria a janela, botões e labels de velocidade.
+- Cria a janela, botões e labels de velocidade: setas para frente, trás, esquerda e direita (o Rover se move enquanto o botão fica pressionado) e "+ Velocidade" / "- Velocidade" (passos de 10, entre 0 e 100).
 
 - Utiliza uma instância da classe Motor para realizar os comandos de movimento.
 
@@ -42,8 +60,10 @@ O código foi dividido em duas classes com responsabilidades bem definidas:
 
 | Motor          | IN1/IN2 | GPIO Raspberry Pi |
 | -------------- | ------- | ----------------- |
-| Motor esquerdo | IN1/IN2 | x1 / x2           |
-| Motor direito  | IN3/IN4 | y2 / y2           |
+| Motor esquerdo | IN1/IN2 | GPIO 25 / GPIO 16 |
+| Motor direito  | IN3/IN4 | GPIO 17 / GPIO 26 |
+
+Esses são os pinos do `config.yaml`; se a sua ligação for outra, altere `gpio.motor`.
 
 - **Enable** do L298N deve ser ligado ao VCC adequado (fonte >= 6V).
 
@@ -66,10 +86,16 @@ sudo apt install python3 python3-pip -y
 3. Clone o repositório com os drivers:
 
 ```bash
-git clone "https://github.com/AbstractGleidson/Rover.git"
+git clone "https://github.com/Rover-Project/Rover.git"
 ```
 
-4. Realize a configuração da roverlib como especificado no README da biblioteca.
+4. Instale a roverlib a partir do repositório clonado (ela ainda não está no PyPI, e `pip install roverlib` instala outro pacote):
+
+```bash
+pip install ./Rover/roverlib
+```
+
+Para os demais ajustes (ambiente virtual, GPIO), siga o README da biblioteca. O Tkinter vem com o Python; se faltar no Raspberry Pi OS, instale com `sudo apt install python3-tk`.
 
 5. Execução. Dentro da pasta do exemplo:
 

@@ -1,4 +1,4 @@
-# Configuração para o script folowCircle
+# Configuração para o exemplo lineDetect
 camera:
   fps: 30
   brigh: 0.25

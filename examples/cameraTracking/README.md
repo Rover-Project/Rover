@@ -49,3 +49,43 @@ Na janela da imagem: `q` encerra e `c` centraliza a câmera.
 | `pan_tilt.pan.invert` / `pan_tilt.tilt.invert` | Invertem o sentido, se a câmera fugir do objeto em vez de segui-lo |
 | `pan_tilt.pan.min` / `max` | Limites do giro do PAN, em graus (0 = frente), para não forçar o cabo flat |
 | `pan_tilt.tilt.min` / `max` | Limites do TILT para não forçar o suporte |
+| `pan_tilt.tilt.center` | Ângulo do TILT ao centralizar (tecla `c`, início e fim do programa) |
+| `pan_tilt.pan.degrees_per_second` | Quantos graus o PAN gira por segundo, `[direita, esquerda]`, medidos com `calibration_speed`. É com isso que o `PanTilt` estima a posição do PAN |
+| `pan_tilt.pan.calibration_speed` | Velocidade (0-100) usada na medição de `degrees_per_second` |
+| `camera.width` / `height` / `fps` | Resolução e taxa de quadros da câmera |
+| `camera.vertical_flip` | Inverte a imagem verticalmente (só na câmera da Raspberry Pi) |
+
+A câmera é escolhida automaticamente: Picamera2 na Raspberry Pi e, se ela não estiver disponível, a webcam.
+
+Config atual:
+
+```yaml
+camera:
+  width: 640
+  height: 480
+  fps: 30
+  vertical_flip: false
+
+pan_tilt:
+  address: 0x40
+  pan:              # servo 360° (horizontal)
+    channel: 0
+    trim: 0
+    invert: true
+    min: -50
+    max: 50
+    degrees_per_second: [125, 100]
+    calibration_speed: 20
+  tilt:             # servo 180° (vertical)
+    channel: 1
+    min: 45
+    max: 135
+    center: 90
+    invert: false
+
+tracking:
+  kp_pan: 60
+  kp_tilt: 6
+  deadzone: 0.08
+  min_area: 0.005
+```

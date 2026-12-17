@@ -1,4 +1,4 @@
-# Configuração para o script lidarAvoidObject
+# Configuração para o exemplo lidarAvoidance
 camera:
   fps: 30
   brigh: 0.25

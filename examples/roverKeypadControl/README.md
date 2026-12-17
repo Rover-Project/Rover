@@ -1,5 +1,7 @@
 # RoverKeypadControl
-Um controle para o Rover via teclado, possibilitando também uma vizualização de frames se da câmera se estiver disponivel.
+Um controle para o Rover via teclado, com a vizualização dos frames da câmera.
+
+A câmera é obrigatória: o exemplo usa a câmera da Raspberry Pi com autofoco (`AfCamera`, Picamera2) em 640x640, sem fallback para webcam. Por isso **só roda na Raspberry Pi**. As teclas são lidas pela janela da imagem, então ela precisa estar em foco.
 
 # Estrutura 
 ```bash
@@ -26,26 +28,20 @@ camera:
   contrast: 1 # Contraste 
   saturation: 1 # Saturação
 
-motor:
-  right: [15, 16]
-  left: [12, 11]
-  calibration:
-    left: 1
-    right: 1
+gpio:
+  motor:
+    right: [17, 26] # in3, in4
+    left: [25, 16] # in1, in2
+    calibration:
+      right: 1
+      left: 1
 ```
 Esse arquivo define:
-- ``camera`` 
-    - **resolution**: resolução da câmera
-    - **fps**: taxa de frames
-    - **brigh**: brilho dos frames
-    - **contrast**: contraste dos frames
-    - **saturation**: saturação dos frames
-- ``motor``
+- ``gpio.motor``
     - **right**: pinos de sinal do motor direito 
     - **left**: pinos de sinal do motor esquerdo
-    - ``calibration``
-        - **right**: calibração para o motor direito
-        - **left**: calibração para o motor esquerdo
+
+Hoje o exemplo só lê os pinos dos motores. A seção ``camera`` (incluindo a resolução 4656x3496) e a ``calibration`` dos motores não são usadas: a câmera abre sempre em 640x640, com os ajustes padrão.
 
 # Dependências 
 Principais dependências utilizadas:
@@ -85,4 +81,8 @@ Teclas de aceitas:
 - Tecla `s`: Move para trás.
 - Tecla `a`: Gira para a esquerda.
 - Tecla `d`: Gira para a direita.
+- Tecla `e`: Aumenta a velocidade em 10 (máximo 100).
+- Tecla `r`: Reduz a velocidade em 10 (mínimo 0).
 - Tecla `q`: Usada para sair do programa.
+
+A velocidade inicial é 50. Sem tecla pressionada, o Rover para.

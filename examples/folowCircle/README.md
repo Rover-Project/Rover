@@ -26,21 +26,20 @@ camera:
   saturation: 1
   contrast: 1
 
-motor:
-  right: [15, 16] # in3, in4
-  left: [12, 11] # in1, in2
-  calibration:
-    right: 1
-    left: 1
+gpio:
+  motor:
+    right: [17, 26] # in3, in4
+    left: [25, 16] # in1, in2
+    calibration:
+      right: 1
+      left: 1
 ```
 Esse arquivo define:
-- ``camera`` 
-    - **resolution**: resolução da câmera
-    - **fps**: taxa de frames
+- ``camera`` (a resolução é fixa no código, 640x640, e o `fps` não é usado)
     - **brigh**: brilho dos frames
     - **contrast**: contraste dos frames
     - **saturation**: saturação dos frames
-- ``motor``
+- ``gpio.motor``
     - **right**: pinos de sinal do motor direito 
     - **left**: pinos de sinal do motor esquerdo
     - ``calibration``
@@ -67,7 +66,7 @@ O fluxo principal da aplicação é:
 ```bash
 Captura dos frames
         ↓
-Segmentação por cor
+Segmentação por cor dupla (imagem original + cópia escurecida)
         ↓
 Detecção de círculo (Hough)
         ↓
@@ -79,10 +78,33 @@ Suavização temporal
         ↓
 Desenho da detecção no frame
         ↓
-Controlador PID
+Controle proporcional (P)
         ↓
 Ativação dos motores 
 ```
+
+## Controle e busca
+
+O controle é só **proporcional** (`controller_P` da classe `PID`; as partes integral e derivativa não são usadas):
+- o erro horizontal (distância do círculo ao centro da imagem) faz o Rover girar na direção do círculo;
+- o erro do raio (o quanto o círculo ainda está pequeno, ou seja, longe) faz o Rover avançar;
+- quando o raio chega a 100 pixels (círculo perto), os motores param.
+
+Sem círculo detectado:
+- se ainda não viu nenhum círculo, gira no lugar procurando;
+- se perdeu o círculo e há muito vermelho na imagem (objeto muito perto), para;
+- senão, gira para o lado em que viu o círculo pela última vez.
+
+## Câmera e hardware
+
+**Só roda na Raspberry Pi**: usa a câmera da Raspberry Pi (`Camera`, Picamera2), sem fallback para webcam, e os motores do Rover.
+
+## Teclas
+
+O programa **começa pausado** (motores parados). Na janela da imagem:
+- `c`: começa (ou retoma) a perseguição;
+- `p`: pausa e para os motores;
+- `q`: encerra.
 
 # Como usar 
 Dentro da pasta do exemplo:

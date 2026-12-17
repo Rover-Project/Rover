@@ -4,9 +4,22 @@
 
 O script lidarGraph tem como objetivo a plotagem em tempo real das informações adquiridas pelo Lidar em um gráfico de linhas.
 
-Logo após iniciar o Lidar com a função provida pelo plugin da roverLib, temos a definição da função **updateGraph**. Essa captura a ultima leitura do Lidar (também pela função provida pela biblioteca) e inicialmente armazena as informações adquiridas em três listas: distância, força do sinal e temperatura do chip. Com essas, atualizamos o x e y das linhas plotadas a partir da função **set_data()**, e a estrutura desse a partir da **set_xlim()**, retornando as linhas atualizadas para o renderizador da animação.
+A classe `LidarMonitorApp` (em `src/lidar_monitor.py`) inicia o Lidar com a porta e o baudrate do `config.yaml` e monta a janela do gráfico em **_setup_graph()**: a fig (plano de fundo) e os dois eixos do gráfico (para melhor visualização, a distância é plotada em um plano diferente da força e da temperatura), com títulos e legendas.
 
-Posteriormente, são iniciados a fig (plano de fundo) e os dois eixos do gráfico (Para melhor visualização , a distância é plotada em um plano diferente da força e temperatura) e com os eixos configurados com títulos e legendas, chamamos a função **FuncAnimation()**, que até ser interrompida, utiliza a função **updateGraph()** para atualizar os elementos visuais previamente instanciados, gerenciando o intervalo de atualização.
+O método **_update_graph()** captura a última leitura do Lidar (`get_read()`) e armazena as informações em três listas: distância, força do sinal e temperatura do chip, guardando no máximo `max_points` leituras. Com essas, atualiza o x e y das linhas plotadas a partir da função **set_data()**, e a estrutura desse a partir da **set_xlim()**, retornando as linhas atualizadas para o renderizador da animação.
+
+Em **run()**, a função **FuncAnimation()** do Matplotlib chama **_update_graph()** a cada `interval_ms` milissegundos, até a janela ser fechada.
+
+## config.yaml
+
+```yaml
+lidar:
+  port: "/dev/ttyAMA0"   # UART dos GPIO 14/15 (na Pi 5, /dev/serial0 aponta para a porta de depuração)
+  baudrate: 115200
+graph:
+  max_points: 50
+  interval_ms: 30
+```
 
 # Estrutura
 ```bash
@@ -18,7 +31,7 @@ LidarGraph/
 └── src/
     ├── __init__.py
     └── lidar_monitor.py
-````
+```
 
 ## REQUISITOS DO SCRIPT:
 
@@ -30,11 +43,9 @@ Para garantir o funcionamento da plotagem em tempo real, o ambiente deve possuir
 
 - roverLib: Biblioteca core do projeto para interface com o hardware.
 
-- Matplotlib: Responsável pela renderização gráfica e motor de animação.
+- Matplotlib: Responsável pela renderização gráfica e motor de animação (já é dependência da roverLib).
 
-- Numpy: (Geralmente necessário para manipulação eficiente dos arrays de dados das listas).
-
-- Hardware: Sensor Lidar (conectado e configurado via serial/I2C conforme definido na roverLib) ou o simulador da biblioteca ativo.
+- Hardware: Sensor Lidar TF-Luna conectado pela serial (UART) da Raspberry Pi, na porta do `config.yaml`. **Só roda na Raspberry Pi**: o exemplo não usa o Lidar simulado e, sem o sensor, encerra com o erro "O Lidar não iniciou".
 
 ## COMO RODAR:
 
@@ -53,10 +64,16 @@ sudo apt install python3 python3-pip -y
 ```
 
 ```bash
-git clone "https://github.com/AbstractGleidson/Rover.git"
+git clone "https://github.com/Rover-Project/Rover.git"
 ```
 
-4. Realize a configuração da roverlib como especificado no README da biblioteca.
+4. Instale a roverlib a partir do repositório clonado (ela ainda não está no PyPI, e `pip install roverlib` instala outro pacote):
+
+```bash
+pip install ./Rover/roverlib
+```
+
+Para os demais ajustes (serial, ambiente virtual), siga o README da biblioteca.
 
 5. Execução. Dentro da pasta do exemplo:
 
