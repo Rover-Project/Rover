@@ -16,7 +16,7 @@ O comando cria esta estrutura:
 ```
 meu_projeto/
 ├── main.py          # programa principal: comece por aqui
-├── config.yaml      # pinos dos motores, câmera e Lidar
+├── config.yaml      # pinos dos motores, câmera, Lidar e pan-tilt
 ├── README.md
 └── src/
     └── examples/    # exemplos curtos para estudar e adaptar
@@ -60,7 +60,7 @@ def main():
         rover.move.backward(speed=50, duration=1)
 ```
 
-- `Rover.from_config(...)` lê o `config.yaml` e prepara os componentes (motores, câmera, Lidar).
+- `Rover.from_config(...)` lê o `config.yaml` e prepara os componentes (motores, câmera, Lidar, pan-tilt).
 - `with ... as rover:` garante que, ao final (ou em caso de erro), os motores param e os recursos são liberados.
 - `rover.move` controla o movimento. Com `duration`, o Rover executa o movimento por esse tempo e para. Sem `duration`, continua até o próximo comando.
 
@@ -97,15 +97,24 @@ python -m src.examples.cor_vermelha
 
 No PC, a imagem vem da webcam; na Raspberry Pi, da câmera do Rover.
 
+O exemplo abre janelas com `cv2.imshow`, que precisam de uma tela. Na Raspberry Pi, use um monitor ou o acesso remoto por VNC; por SSH sem tela gráfica, a janela não abre.
+
 !!! tip "Esqueceu de ativar a seção?"
     Usar `rover.camera` sem a seção `camera:` gera a mensagem
     *"rover.camera não foi configurado. Adicione a seção 'camera:' ao config.yaml."*
 
 ## 6. Rode no Rover
 
-Copie a pasta do projeto para a Raspberry Pi (ou crie-a lá com `rover new`) e execute:
+Copie a pasta do projeto para a Raspberry Pi (ou crie-a lá com `rover new`). Uma forma é o `scp`, executado no PC, trocando `usuario` e `ip-do-rover` pelos dados da sua Raspberry Pi:
 
 ```bash
+scp -r meu_projeto usuario@ip-do-rover:~/
+```
+
+Também dá para usar um pendrive ou um repositório Git. Na Raspberry Pi, com o ambiente virtual ativo, entre na pasta e execute:
+
+```bash
+cd meu_projeto
 rover run
 ```
 
@@ -115,8 +124,10 @@ Agora sem o aviso de simulação: os motores se movem. Para testar sem que as ro
 ROVER_SIMULATE=1 rover run
 ```
 
+Com `ROVER_SIMULATE=1`, os motores, os servos do pan-tilt e o Lidar são simulados; a câmera continua real. A variável vale para as seções com `simulate: auto`, o padrão (veja [Configuração](configuracao.md#motors)).
+
 ## Próximos passos
 
-- [Configuração](configuracao.md): todas as opções do `config.yaml` (pinos, calibração, câmera, Lidar).
+- [Configuração](configuracao.md): todas as opções do `config.yaml` (pinos, calibração, câmera, Lidar, pan-tilt).
 - [Exemplos](exemplos.md): projetos completos, como seguir uma linha ou uma bola vermelha.
 - [Referência da API](api/rover.md): todos os comandos disponíveis.

@@ -16,14 +16,19 @@ O mesmo código roda **no PC** (motores simulados e webcam) e **no Rover** (GPIO
 
 ## Início rápido
 
+A RoverLib ainda não está publicada no PyPI. Instale a partir do repositório:
+
 ```bash
-pip install roverlib[cli]
+git clone https://github.com/Rover-Project/Rover.git
+pip install "./Rover/roverlib[cli]"
 rover new meu_projeto
 cd meu_projeto
 rover run
 ```
 
-Extras opcionais: `roverlib[ai]` (YOLOv8 e MediaPipe) e `roverlib[dev]` (pytest, black, ruff).
+Não use `pip install roverlib`: esse nome no PyPI pertence a outro projeto, e o comando instala outro pacote.
+
+Extras opcionais: `[ai]` (YOLOv8 e MediaPipe), instalado com `pip install "./Rover/roverlib[ai]"`, e `[dev]` (pytest, black, ruff).
 
 ## Links
 

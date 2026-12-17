@@ -23,7 +23,7 @@ with Rover.from_config("config.yaml") as rover:
 ## Destaques
 
 - **Mesmo código no PC e no Rover:** sem a Raspberry Pi, os motores são simulados e a câmera usa a webcam.
-- **Configuração em `config.yaml`:** pinos, calibração, câmera e Lidar fora do código.
+- **Configuração em `config.yaml`:** pinos, calibração, câmera, Lidar e pan-tilt fora do código.
 - **CLI para projetos:** `rover new` cria um projeto com exemplos; `rover run` o executa.
 - **Visão computacional:** segmentação por cor e detecção de círculos e linhas com OpenCV.
 - **Sensores e atuadores:** Lidar TF-Luna (`get_distance()`, `is_obstacle()`) e pan-tilt da câmera (`pan_right()`, `tilt_to()`).
@@ -31,13 +31,16 @@ with Rover.from_config("config.yaml") as rover:
 ## Início rápido
 
 ```bash
-pip install roverlib[cli]
+git clone https://github.com/Rover-Project/Rover.git
+pip install "./Rover/roverlib[cli]"
 rover new meu_projeto
 cd meu_projeto
 rover run
 ```
 
-> Enquanto a RoverLib não estiver no PyPI, instale pelo repositório: `git clone https://github.com/Rover-Project/Rover.git` e `pip install "./Rover/roverlib[cli]"`.
+> A RoverLib ainda não está publicada no PyPI. Não use `pip install roverlib`: esse nome no PyPI pertence a outro projeto, e o comando instala outro pacote.
+
+No `config.yaml` criado pelo `rover new`, as seções `camera:`, `lidar:` e `pan_tilt:` vêm comentadas: remova os `#` para usar esses componentes.
 
 No PC, a saída mostra os motores simulados. Na Raspberry Pi, o mesmo projeto move o Rover. Para testar na Raspberry Pi sem mover as rodas: `ROVER_SIMULATE=1 rover run`.
 
@@ -57,7 +60,7 @@ Instalação na Raspberry Pi (câmera, GPIO, UART): veja o guia de [Instalação
 
 ```
 Rover/
-├── roverlib/            # a biblioteca (pacote Python publicado no PyPI)
+├── roverlib/            # a biblioteca (pacote Python, instalado a partir desta pasta)
 │   └── src/roverlib/
 │       ├── rover.py     # classe Rover (ponto de entrada)
 │       ├── modules/     # movimento (Robot, PID), pan-tilt da câmera, visão e processamento de imagem
@@ -65,7 +68,10 @@ Rover/
 │       ├── cli/         # comando `rover` e template do `rover new`
 │       └── utils/       # Config
 ├── examples/            # projetos completos (seguir linha, seguir bola, câmera que acompanha objetos, Lidar, YOLO...)
+├── tutoriais/           # scripts da trilha "Aprender com o Rover" (aulas 1 a 6)
 ├── docs/                # documentação (MkDocs)
+├── assets/              # material de referência (câmeras Arducam, manual da Picamera2, pinagem da GPIO e da L298N)
+├── CHANGELOG.md         # histórico de mudanças
 ├── mkdocs.yml
 └── rover_setup.sh       # setup da Raspberry Pi
 ```

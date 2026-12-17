@@ -67,11 +67,11 @@ pan_tilt:
 |---|---|---|
 | `right` | `[17, 26]` | Pinos GPIO (numeração BCM) ligados às entradas IN3 e IN4 da ponte-H (motor direito) |
 | `left` | `[25, 16]` | Pinos GPIO ligados às entradas IN1 e IN2 (motor esquerdo) |
-| `calibration.right` / `calibration.left` | `1` | Multiplicam a velocidade de cada lado. Se o Rover puxa para a esquerda em `forward()`, o motor direito está mais rápido: reduza `calibration.right` (ex.: `0.95`) |
+| `calibration.right` / `calibration.left` | `1` | Multiplicam a velocidade de cada lado em `forward()`, `backward()` e `move()`. Se o Rover puxa para a esquerda em `forward()`, o motor direito está mais rápido: reduza `calibration.right` (ex.: `0.95`) |
 | `pwm_frequency` | `1000` | Frequência do PWM, em Hz |
 | `simulate` | `auto` | `auto`: simula quando não há GPIO (PC). `true`: sempre simula. `false`: exige o hardware e gera erro se a GPIO não estiver disponível |
 
-A variável de ambiente `ROVER_SIMULATE=1` força a simulação sem alterar o arquivo.
+A variável de ambiente `ROVER_SIMULATE=1` força a simulação sem alterar o arquivo, mas só nas seções com `simulate: auto` (o padrão). Um `simulate: true` ou `false` no arquivo tem prioridade sobre a variável. Ela vale para os motores, o Lidar e o pan-tilt; a câmera continua real.
 
 ## `camera`
 
@@ -81,7 +81,7 @@ A variável de ambiente `ROVER_SIMULATE=1` força a simulação sem alterar o ar
 | `fps` | `30` | Quadros por segundo |
 | `index` | `0` | Qual câmera usar, se houver mais de uma |
 | `webcam` | `auto` | `auto`: Picamera2 na Raspberry Pi, webcam no PC. `true`: sempre webcam. `false`: exige a Picamera2 |
-| `vertical_flip`, `horizontal_flip` | `false` | Espelham a imagem. Com a câmera de cabeça para baixo, use os dois como `true` |
+| `vertical_flip`, `horizontal_flip` | `false` | Espelham a imagem. Com a câmera de cabeça para baixo, use os dois como `true` (apenas Picamera2; ignorados na webcam) |
 | `format` | `bgr` | Formato de cor dos frames: `bgr` (padrão do OpenCV, use com `cv2.imshow()` e `ProcessingImage`), `rgb` (MediaPipe, PIL, Matplotlib), `gray` (tons de cinza) ou `hsv` |
 | `brightness` | — | Brilho, de -1.0 a 1.0. É um ajuste forte: soma cerca de 255 × valor a cada pixel, então ±0.1 já muda bastante (apenas Picamera2) |
 | `contrast`, `saturation` | — | Contraste e saturação, de 0 a 32; 1.0 mantém a imagem original (apenas Picamera2) |
@@ -110,7 +110,7 @@ Os dois servos que movem a câmera, ligados a um PCA9685 (I²C).
 | `pan.channel` | `0` | Canal do PCA9685 do servo **PAN** (horizontal, **360°**, rotação contínua) |
 | `pan.trim` | `0` | Velocidade (-1.0 a 1.0) em que o PAN fica realmente parado. Ajuste se a câmera girar devagar sozinha após `stop_pan()` (ex.: `0.03`) |
 | `pan.invert` | `false` | Inverte o sentido, se `pan_right()` girar para a esquerda |
-| `pan.min`, `pan.max` | `-50`, `50` | Limites do giro, em graus (0° = câmera de frente; positivo = direita). O PAN para sozinho ao chegar neles. No Rover, protegem o cabo flat da câmera |
+| `pan.min`, `pan.max` | `-50`, `50` | Limites do giro, em graus (0° = câmera de frente; positivo = direita). O PAN para sozinho ao chegar neles. No Rover, protegem o cabo flat da câmera. `null` desliga o limite |
 | `pan.degrees_per_second` | `125` | Graus por segundo do PAN na velocidade `calibration_speed`. Um número ou `[direita, esquerda]`, se um sentido for mais rápido. Usado para estimar a posição: meça no seu Rover |
 | `pan.calibration_speed` | `20` | Velocidade (0 a 100) usada na medição acima; é também a velocidade padrão de `pan_to()` |
 | `pan.pulse` | `[500, 2500]` | Pulsos mínimo e máximo do servo, em µs |
@@ -127,7 +127,7 @@ Os dois servos que movem a câmera, ligados a um PCA9685 (I²C).
 !!! note "Como o PAN sabe onde está?"
     O servo de 360° gira continuamente e não informa sua posição: ele é controlado por **velocidade** (como as rodas). O `PanTilt` **estima** o ângulo multiplicando a velocidade pelo tempo de giro, considerando que o programa começa com a câmera de frente (0°). É assim que ele respeita `pan.min`/`pan.max`, e que `pan_to()`, `pan_degrees()` e `center()` funcionam. Ao encerrar, a câmera volta para a frente. Se a estimativa se perder, alinhe a câmera e chame `reset_pan_position()`.
 
-    Para medir `degrees_per_second`: com a câmera em um limite, gire com velocidade 20 até o outro limite e cronometre; divida o ângulo entre os limites pelo tempo. Repita no outro sentido.
+    Para medir `degrees_per_second`, desligue os limites antes (`min: null` e `max: null`): com eles, o PAN para no limite **estimado**, que depende justamente do valor que você está medindo. Gire com velocidade 20 entre duas marcas, cronometre e divida o ângulo entre as marcas pelo tempo. Repita no outro sentido e depois volte os limites. Outra opção é o script `plugins/PCAServos/examples/camera_pantilt.py`, que move os servos diretamente, sem os limites do `PanTilt`. Sem limites, cuidado para não forçar o cabo flat da câmera.
 
 ## Formato antigo dos exemplos
 

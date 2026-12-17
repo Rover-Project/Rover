@@ -18,10 +18,12 @@ with Rover.from_config("config.yaml") as rover:
     rover.pan_tilt.tilt_to(60)                     # inclina a câmera
 ```
 
+No `config.yaml` criado pelo `rover new`, as seções `camera:`, `lidar:` e `pan_tilt:` vêm comentadas. Remova os `#` dessas seções antes de usar `rover.camera`, `rover.lidar` e `rover.pan_tilt` (veja [Configuração](configuracao.md)).
+
 ## Destaques
 
 - **Mesmo código no PC e no Rover.** Sem a Raspberry Pi, os motores são simulados e a câmera usa a webcam: dá para aprender e testar em qualquer computador.
-- **Configuração em um arquivo.** Pinos, calibração, câmera e Lidar ficam no `config.yaml`, fora do código.
+- **Configuração em um arquivo.** Pinos, calibração, câmera, Lidar e pan-tilt ficam no `config.yaml`, fora do código.
 - **Projetos prontos para começar.** `rover new meu_projeto` cria um projeto com exemplos; `rover run` o executa.
 - **Visão computacional incluída.** Segmentação por cor, detecção de círculos e de linhas com OpenCV.
 - **Câmera móvel.** Os servos do pan-tilt giram e inclinam a câmera com comandos como `pan_right()` e `tilt_to()`.
@@ -30,19 +32,15 @@ with Rover.from_config("config.yaml") as rover:
 ## Comece por aqui
 
 ```bash
-pip install roverlib[cli]
+git clone https://github.com/Rover-Project/Rover.git
+pip install "./Rover/roverlib[cli]"
 rover new meu_projeto
 cd meu_projeto
 rover run
 ```
 
-!!! warning "Ainda não publicada no PyPI"
-    Enquanto a RoverLib não estiver no PyPI, o `pip install roverlib[cli]` não funciona. Instale a partir do repositório:
-
-    ```bash
-    git clone https://github.com/Rover-Project/Rover.git
-    pip install "./Rover/roverlib[cli]"
-    ```
+!!! warning "Não use `pip install roverlib`"
+    A RoverLib ainda não está publicada no PyPI. O nome `roverlib` no PyPI pertence a outro projeto, e `pip install roverlib` instala esse outro pacote. Instale sempre a partir do repositório, como acima.
 
 1. [Instalação](instalacao.md): no PC e na Raspberry Pi.
 2. [Primeiro projeto](primeiro-projeto.md): tutorial de 10 minutos, sem precisar do robô.

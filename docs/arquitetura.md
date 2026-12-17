@@ -48,7 +48,7 @@ Plugins do mesmo tipo seguem uma **interface comum** (`MotorInterface`, `CameraI
 
 Os módulos combinam plugins em operações com significado para o aluno:
 
-- **`Robot`** cria dois drivers de motor e oferece `forward()`, `backward()`, `turn_left()`, `turn_right()`, `move()` (velocidade por lado) e `turn_degrees()`, aplicando a calibração de cada lado.
+- **`Robot`** cria dois drivers de motor e oferece `forward()`, `backward()`, `turn_left()`, `turn_right()`, `move()` (velocidade por lado) e `turn_degrees()`. A calibração de cada lado é aplicada em `forward()`, `backward()` e `move()`.
 - **`PanTilt`** move a câmera com dois servos: o **PAN** (horizontal) é um servo de 360°, controlado por velocidade e tempo, como as rodas; o **TILT** (vertical) é um servo de 180°, controlado por ângulo, com limites para proteger o suporte.
 - **`PID`** implementa os controladores P, PD e PID usados nos exemplos de seguir linha e seguir objetos.
 - **`ProcessingImage`** e **`VisionModule`** são funções de visão computacional clássica (OpenCV): recebem um frame em BGR e devolvem máscaras, círculos detectados ou o desvio de uma linha. Não dependem de nenhuma câmera específica.
@@ -75,7 +75,7 @@ O `Rover` não acrescenta lógica de controle; ele **monta e entrega** os compon
 ## Decisões de projeto
 
 **Mesmo código no PC e no Rover.**
-Sem GPIO, o `Robot` usa o `VirtualMotor`; sem I²C, o `PanTilt` usa servos virtuais; sem porta serial, o `rover.lidar` usa o `VirtualLidar`; sem Picamera2, `open_camera()` usa a webcam. O aluno desenvolve e testa a lógica no computador e leva o mesmo projeto para o robô. A simulação também pode ser forçada (`simulate: true` ou `ROVER_SIMULATE=1`) para testar na Raspberry Pi sem mover as rodas nem os servos.
+Sem GPIO, o `Robot` usa o `VirtualMotor`; sem I²C, o `PanTilt` usa servos virtuais; sem porta serial, o `rover.lidar` usa o `VirtualLidar`; sem Picamera2, `open_camera()` usa a webcam. O aluno desenvolve e testa a lógica no computador e leva o mesmo projeto para o robô. A simulação também pode ser forçada (`simulate: true` ou `ROVER_SIMULATE=1`) para testar na Raspberry Pi sem mover as rodas nem os servos. A variável `ROVER_SIMULATE=1` vale para motores, servos e Lidar, só nas seções com `simulate: auto`; a câmera continua real.
 
 **Configuração fora do código.**
 Pinos, calibração e parâmetros da câmera ficam no `config.yaml`. Trocar a fiação ou o Rover não exige alterar o programa.
@@ -83,14 +83,14 @@ Pinos, calibração e parâmetros da câmera ficam no `config.yaml`. Trocar a fi
 **Mensagens de erro voltadas ao aluno.**
 Usar um componente não configurado gera, por exemplo, *"rover.camera não foi configurado. Adicione a seção 'camera:' ao config.yaml."*. Uma falha ao iniciar a câmera ou o Lidar vira um aviso, e o resto do Rover continua funcionando.
 
-**Um tipo de erro para toda a biblioteca.**
-Todas as exceções herdam de `RoverLibError` (em `roverlib.exceptions`), além da exceção padrão do Python correspondente (`RuntimeError`, `ValueError`...). O aluno pode tratar qualquer erro do Rover com um único `except RoverLibError`. Erros de hardware ausente são `HardwareNotAvailable`.
+**Uma exceção base para os erros da biblioteca.**
+As exceções próprias da RoverLib herdam de `RoverLibError` (em `roverlib.exceptions`), além da exceção padrão do Python correspondente (`RuntimeError`, `ValueError`...). Um único `except RoverLibError` trata esses erros. Erros de hardware ausente são `HardwareNotAvailable`. Alguns erros usam só as exceções padrão do Python e não são pegos por `except RoverLibError`: arquivo não encontrado (`FileNotFoundError`, por exemplo no `Rover.from_config`) e valores inválidos (`ValueError`) nos limites do `PanTilt`, no brilho, contraste e saturação da câmera, no foco da `AfCamera`, no formato de cor e na unidade e nas configurações do Lidar.
 
 **Liberação de recursos garantida.**
 `Rover`, `Robot`, `PanTilt` e `Lidar` funcionam com `with`: ao sair do bloco, inclusive por erro ou Ctrl+C, os motores param e as portas são fechadas.
 
 **Importação sob demanda.**
-`from roverlib import Rover` não carrega OpenCV, câmera nem GPIO até que sejam usados. Isso mantém o `rover hello` e o `rover new` rápidos e permite usar partes da biblioteca sem todas as dependências.
+`from roverlib import Rover` carrega os motores (e, com eles, o módulo de GPIO), mas não carrega o OpenCV, a câmera, o Lidar nem os servos até que sejam usados. Isso mantém o `rover hello` e o `rover new` rápidos e permite usar partes da biblioteca sem todas as dependências.
 
 ## Fluxo de um programa
 
@@ -100,9 +100,9 @@ Um laço típico de "seguir um objeto" passa pelas camadas assim:
 rover.camera.get_frame()                       plugin de câmera  → frame (BGR)
         ↓
 ProcessingImage.color_segmentation(frame)      processamento     → máscara da cor
-VisionModule.houghCircleDetect(mascara)        visão             → (x, y, raio)
-        ↓
-erro = x - centro_da_imagem
+VisionModule.houghCircleDetect(mascara)        visão             → (circulo, bordas)
+        ↓                                      circulo = (x, y, raio), ou None
+erro = x - centro_da_imagem                    (só se circulo não for None)
 correcao = pid.controller_P(erro)              controle          → ajuste de velocidade
         ↓
 rover.move.move(speed_right=..., speed_left=...)   Robot         → velocidade por lado
@@ -110,7 +110,7 @@ rover.move.move(speed_right=..., speed_left=...)   Robot         → velocidade 
 MotorDriver.set_movement(...) → Pin.pwm(...)   plugins motor/pin → sinal PWM na GPIO
 ```
 
-Os exemplos `folowCircle` e `lineDetect` seguem esse fluxo com as rodas; o `cameraTracking` faz o mesmo movendo só a câmera, com `rover.pan_tilt`. Veja [Exemplos](exemplos.md).
+O exemplo `folowCircle` segue esse fluxo com as rodas; o `cameraTracking` faz o mesmo movendo só a câmera, com `rover.pan_tilt`. Veja [Exemplos](exemplos.md).
 
 ## Estrutura de diretórios
 
@@ -135,7 +135,7 @@ roverlib/src/roverlib/
 └── tests/               # testes da classe Rover
 ```
 
-Cada plugin e módulo tem um `README.md` próprio com detalhes de hardware e exemplos, e testes em uma pasta `tests/` ao lado do código.
+Cada plugin tem um `README.md` próprio com detalhes de hardware e exemplos, e testes em uma pasta `tests/` ao lado do código. Entre os módulos, `movement`, `processing` e `vision` têm `README.md`, e `movement`, `pan_tilt` e `vision` têm `tests/`.
 
 ## Estendendo a biblioteca
 

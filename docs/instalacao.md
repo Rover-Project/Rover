@@ -29,20 +29,16 @@ Ative o ambiente virtual:
     source .venv/bin/activate
     ```
 
-Instale a biblioteca e confira:
+Baixe o repositório, instale a biblioteca e confira:
 
 ```bash
-pip install roverlib[cli]
+git clone https://github.com/Rover-Project/Rover.git
+pip install "./Rover/roverlib[cli]"
 rover hello
 ```
 
-!!! warning "Ainda não publicada no PyPI"
-    Enquanto a RoverLib não estiver no PyPI, o `pip install roverlib[cli]` não funciona. Instale a partir do repositório:
-
-    ```bash
-    git clone https://github.com/Rover-Project/Rover.git
-    pip install "./Rover/roverlib[cli]"
-    ```
+!!! warning "Não use `pip install roverlib`"
+    A RoverLib ainda não está publicada no PyPI. O nome `roverlib` no PyPI pertence a outro projeto, e `pip install roverlib` instala esse outro pacote. Instale sempre a partir do repositório, como acima.
 
 A saída esperada é `RoverLib foi instalada corretamente.`. Siga para o [Primeiro projeto](primeiro-projeto.md).
 
@@ -50,7 +46,7 @@ A saída esperada é `RoverLib foi instalada corretamente.`. Siga para o [Primei
 
 ### Opção 1: script de setup (recomendado)
 
-Na raiz do repositório há o `rover_setup.sh`, que instala as dependências do sistema (incluindo `libcamera` e `rpicam-apps`), cria o ambiente virtual `.venv` e instala a RoverLib em modo de desenvolvimento:
+Na raiz do repositório há o `rover_setup.sh`, que instala as dependências do sistema (incluindo `libcamera` e `rpicam-apps`), cria o ambiente virtual `.venv` e instala a RoverLib em modo de desenvolvimento. Ele foi escrito para o Raspberry Pi OS baseado no Debian Trixie:
 
 ```bash
 git clone https://github.com/Rover-Project/Rover.git
@@ -59,14 +55,19 @@ bash rover_setup.sh
 source .venv/bin/activate
 ```
 
+O script não instala o `python3-picamera2` nem o `i2c-tools`. Se faltarem, instale-os pelo `apt` (veja a opção 2 e [Servos da câmera](#servos-da-camera-pca9685)).
+
 ### Opção 2: manual
 
 ```bash
-sudo apt install -y python3-picamera2 python3-venv
+sudo apt install -y python3-picamera2 python3-venv build-essential python3-dev
+git clone https://github.com/Rover-Project/Rover.git
 python3 -m venv --system-site-packages .venv
 source .venv/bin/activate
-pip install roverlib[cli]
+pip install "./Rover/roverlib[cli]"
 ```
+
+Não use `pip install roverlib`: esse nome no PyPI pertence a outro projeto. O `build-essential` e o `python3-dev` permitem compilar o módulo de GPIO durante o `pip install`.
 
 !!! note "Por que `--system-site-packages`?"
     A `picamera2` é instalada pelo `apt` no Python do sistema. Essa opção permite que o ambiente virtual a enxergue.
@@ -78,7 +79,7 @@ rpicam-hello --list-cameras     # a câmera (imx519) deve aparecer na lista
 python -c "from roverlib.plugins.pin import HARDWARE_AVAILABLE, gpio_base; print(HARDWARE_AVAILABLE, gpio_base())"
 ```
 
-O segundo comando deve imprimir `True 571` na Raspberry Pi 5 (`True 512` na Pi 4): o módulo de GPIO foi compilado e encontrou os pinos. Se der erro ou `False`, os motores serão simulados; veja [Problemas comuns](#problemas-comuns).
+O segundo comando deve imprimir `True 571` na Raspberry Pi 5 (`True 512` na Pi 4): o módulo de GPIO foi compilado e encontrou os pinos. Se der erro (`PinNotAvailable`), os motores serão simulados; veja [Problemas comuns](#problemas-comuns).
 
 ### Servos da câmera (PCA9685)
 
@@ -122,7 +123,7 @@ mkdocs serve
     pip install -e roverlib --no-deps --force-reinstall -v
     ```
 
-    Com `-v`, a saída mostra o resultado da compilação. Para conferir: `python -c "from roverlib.plugins.pin import HARDWARE_AVAILABLE, gpio_base; print(HARDWARE_AVAILABLE, gpio_base())"` deve mostrar `True 571` na Pi 5.
+    Rode o `pip install` na raiz do repositório (a pasta `Rover` criada pelo `git clone`). O `-e` deixa a instalação em modo editável: a biblioteca passa a ser lida dessa pasta, como na instalação feita pelo `rover_setup.sh`. Com `-v`, a saída mostra o resultado da compilação. Para conferir: `python -c "from roverlib.plugins.pin import HARDWARE_AVAILABLE, gpio_base; print(HARDWARE_AVAILABLE, gpio_base())"` deve mostrar `True 571` na Pi 5.
 
 **"câmera da Raspberry Pi (picamera2) não disponível. Usando a webcam."**
 :   No PC, é o comportamento esperado. Na Raspberry Pi, instale `python3-picamera2` pelo `apt` e crie o ambiente virtual com `--system-site-packages`.
@@ -131,7 +132,7 @@ mkdocs serve
 :   As bibliotecas da Adafruit não conseguiram acessar o I²C. Ative o I²C no `raspi-config` e confira a ligação do PCA9685 com `i2cdetect -y 1`.
 
 **Quero testar o programa na Raspberry Pi sem que as rodas girem**
-:   Execute com `ROVER_SIMULATE=1 rover run`. Os servos da câmera também ficam simulados.
+:   Execute com `ROVER_SIMULATE=1 rover run`. Os servos da câmera e o Lidar também ficam simulados; a câmera continua real. A variável só vale para as seções com `simulate: auto` (o padrão): `simulate: true` ou `false` no `config.yaml` tem prioridade.
 
 **`rover: command not found`**
-:   O ambiente virtual não está ativo, ou a biblioteca foi instalada sem o extra `[cli]`.
+:   O ambiente virtual não está ativo, ou a RoverLib não foi instalada nele. O comando `rover` é instalado junto com a biblioteca.

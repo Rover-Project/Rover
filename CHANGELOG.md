@@ -17,8 +17,8 @@ Branch: `integration/merge-branches` (526 commits desde a 0.1.0).
 - **Modo simulação:** fora da Raspberry Pi, os motores (`VirtualMotor`), os servos (`VirtualServo`, `VirtualContinuousServo`) e o Lidar (`VirtualLidar`) são simulados, e a câmera usa a webcam. Pode ser forçado com `simulate: true` no config ou com a variável `ROVER_SIMULATE=1`.
 - `open_camera()`: escolhe sozinha entre a câmera da Raspberry Pi e a webcam.
 - Mensagens de erro voltadas ao aluno, como *"rover.camera não foi configurado. Adicione a seção 'camera:' ao config.yaml."*
-- Exceção base `RoverLibError` e `HardwareNotAvailable`; todas as exceções da biblioteca herdam delas e também da exceção padrão do Python que já usavam.
-- Importação sob demanda: `from roverlib import Rover, Robot, PanTilt, ...` só carrega OpenCV, câmera e GPIO quando usados.
+- Exceção base `RoverLibError` e `HardwareNotAvailable`; as exceções próprias da biblioteca herdam delas e também da exceção padrão do Python que já usavam. Alguns erros continuam usando só a exceção padrão (`FileNotFoundError` e `ValueError`).
+- Importação sob demanda: `from roverlib import Rover, Robot, PanTilt, ...` só carrega OpenCV, câmera, Lidar e servos quando usados (motores e GPIO são carregados na importação).
 - `Config.get(chave, padrao)` aceita um valor padrão.
 
 **Linha de comando**
@@ -45,10 +45,10 @@ Branch: `integration/merge-branches` (526 commits desde a 0.1.0).
 
 - `cameraTracking`: a câmera acompanha um objeto vermelho movendo o pan-tilt.
 - `lineDetect`: segue uma pista ou uma linha única, com controle proporcional.
-- `folowCircle`: persegue uma bola vermelha com PID na posição e no tamanho.
+- `folowCircle`: persegue uma bola vermelha com controle proporcional na posição e no tamanho aparente.
 - `lidarGraph`: gráfico em tempo real de distância, força do sinal e temperatura do Lidar.
 - `lidarAvoidance`: desvia de obstáculos com o Lidar e uma máquina de estados.
-- `objectDetection` (YOLOv8n) e `mediaPiper` (gestos com MediaPipe), com o extra `pip install roverlib[ai]`.
+- `objectDetection` (YOLOv8n) e `mediaPiper` (gestos com MediaPipe), com o extra `[ai]` da biblioteca.
 - `continuousFocus` e `slideFocus`: foco automático contínuo e foco manual pelo teclado.
 
 **Documentação e testes**

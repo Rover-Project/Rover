@@ -7,7 +7,8 @@ Projeto criado com `rover new`, da [RoverLib](https://github.com/Rover-Project/R
 ```
 meu_projeto/
 ├── main.py          # programa principal: comece por aqui
-├── config.yaml      # pinos dos motores, câmera e Lidar
+├── config.yaml      # pinos dos motores, câmera, Lidar e pan-tilt
+├── README.md        # este arquivo
 └── src/
     └── examples/    # exemplos curtos para estudar e adaptar
 ```
