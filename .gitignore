@@ -25,6 +25,12 @@ venv/
 *.tmp
 *.swp
 
+# Imagens e figuras geradas pelos exemplos e tutoriais
+examples/**/frame.jpg
+examples/**/mascara.jpg
+examples/**/foto.jpeg
+tutoriais/**/saida/
+
 # IDEs
 .vscode/
 .idea/
