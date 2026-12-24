@@ -10,6 +10,7 @@ Hardware do **Rover**, robô do Projeto ROVER (*Robotic Optical Vehicle for Embe
 | [`docs/montagem/`](docs/montagem/README.md) | montagem e esquema elétrico |
 | [`docs/adr/`](docs/adr/) | decisões de engenharia (ADRs) |
 | [`docs/ecossistema/`](docs/ecossistema/) | migração dos repositórios e próximas etapas |
+| [`next_steps/`](next_steps/plano-de-acao.md) | plano de ação: melhorias, acesso remoto e simulador multiplataforma |
 | [`assets/`](assets/README.md) | manuais e pinagens de referência |
 
 ## Hardware
