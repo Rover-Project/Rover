@@ -12,7 +12,7 @@ As etapas 2 e 3 podem andar em paralelo.
 
 ## 1. Publicar a base
 
-- Enviados: `RoverLib`, `RoverWeb`, `RoverBoot` e `RoverTest`. Falta criar o `Rover` novo no GitHub e abrir o PR da branch `reorganizacao` em `RoverLib-Docs`.
+- Enviados: `RoverLib`, `RoverWeb`, `RoverBoot` e `RoverTest`. O `Rover` novo também. Falta abrir o PR da branch `reorganizacao` em `RoverLib-Docs`.
 - Conferir a visibilidade de cada repositório: os links da documentação só funcionam para os públicos.
 - Criar os projetos na Vercel e definir `NEXT_PUBLIC_DOCS_URL` no `RoverWeb`.
 - Trocar os links para o GitHub do `RoverLib-Docs` pelo endereço final.
