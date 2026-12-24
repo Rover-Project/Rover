@@ -29,8 +29,8 @@ Hardware do **Rover**, robô do Projeto ROVER (*Robotic Optical Vehicle for Embe
 |---|---|
 | **Rover** | hardware, CAD e montagem |
 | [RoverLib](https://github.com/Rover-Project/RoverLib) | biblioteca Python que controla o robô |
-| [roverlib_docs](https://github.com/Rover-Project/roverlib_docs) | documentação de uso e aulas |
+| [RoverLib-Docs](https://github.com/Rover-Project/RoverLib-Docs) | documentação de uso e aulas |
 | [RoverWeb](https://github.com/Rover-Project/RoverWeb) | simulador e visualizador 3D |
 | [RoverBoot](https://github.com/Rover-Project/RoverBoot) | gerador de projetos |
 
-A biblioteca ficava neste repositório, em `roverlib/`. Quem usava `pip install ./Rover/roverlib` deve clonar a RoverLib.
+A versão antiga da biblioteca está arquivada em [RoverLibLegacy](https://github.com/Rover-Project/RoverLibLegacy).

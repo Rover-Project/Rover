@@ -5,17 +5,17 @@
 | 1. Publicar a base | todos | revisão da Fase 1 | dois sites na Vercel e CI verde |
 | 2. Sensores e Rover 3.0 | RoverLib, RoverWeb | 1 | montagem 3.0 no visualizador e no simulador |
 | 3. RoverBoot | RoverBoot, RoverLib | 1 | `.zip` baixado funciona com `rover run` |
-| 4. Documentação | roverlib_docs | 2 e 3 | guias de hardware, simulador e RoverBoot |
+| 4. Documentação | RoverLib-Docs | 2 e 3 | guias de hardware, simulador e RoverBoot |
 | 5. Validação em bancada | RoverTest | 2 | roteiro executado no robô e registrado |
 
 As etapas 2 e 3 podem andar em paralelo.
 
 ## 1. Publicar a base
 
-- Enviar `RoverLib`, `RoverWeb`, `RoverBoot` e `RoverTest`; abrir PR da branch `reorganizacao` em `Rover` e `roverlib_docs`. A `RoverLib` vai primeiro, porque as instruções dos outros apontam para ela.
+- Enviados: `RoverLib`, `RoverWeb`, `RoverBoot` e `RoverTest`. Falta criar o `Rover` novo no GitHub e abrir o PR da branch `reorganizacao` em `RoverLib-Docs`.
 - Conferir a visibilidade de cada repositório: os links da documentação só funcionam para os públicos.
 - Criar os projetos na Vercel e definir `NEXT_PUBLIC_DOCS_URL` no `RoverWeb`.
-- Trocar os links para o GitHub do `roverlib_docs` pelo endereço final e redirecionar o GitHub Pages antigo.
+- Trocar os links para o GitHub do `RoverLib-Docs` pelo endereço final.
 
 ## 2. Sensores e Rover 3.0
 
@@ -26,6 +26,8 @@ As etapas 2 e 3 podem andar em paralelo.
 - **Decisão pendente:** um simulador que rode na Vercel precisa executar Python no navegador (Pyodide), com OpenCV e sem processos. Fazer um protótipo antes de decidir; até lá, a Vercel publica o visualizador e o simulador roda localmente.
 
 ## 3. RoverBoot
+
+**Situação:** primeira versão pronta. Falta testar um projeto gerado no robô e com o YOLO real.
 
 - Definir o esquema do projeto (blocos, dependências e conflitos entre eles, como pinos repetidos).
 - Usar o template de `rover new` como base única, para o site e o CLI não divergirem.
