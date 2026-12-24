@@ -1,48 +1,11 @@
-# Python bytecode
-__pycache__/
-*.py[cod]
-
-# Build / packaging
-build/
-dist/
-*.egg-info/
-.eggs/
-
-# Virtual environments
-venv/
-.env/
-.env*/
-.venv/
-
-# Test / type checker cache
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.cache/
-
-# Logs / temp files
-*.log
+# CAD: arquivos temporários e de fatiamento
+*.gcode
+*.bak
 *.tmp
-*.swp
+~$*
 
-# Imagens e figuras geradas pelos exemplos e tutoriais
-examples/**/frame.jpg
-examples/**/mascara.jpg
-examples/**/foto.jpeg
-tutoriais/**/saida/
-
-# IDEs
+# IDEs e sistema
 .vscode/
 .idea/
-*.iml
-
-# OS files
 .DS_Store
 Thumbs.db
-
-# Permitir que os binários compilados entrem no repositório
-!*.so
-!roverlib/src/roverlib/plugins/pin/bin/**/*.so
-# Módulo nativo do plugin pin compilado pelo pip (o de bin/ é versionado como reserva)
-roverlib/src/roverlib/plugins/pin/_pin_native*.so
-roverlib/src/roverlib/plugins/pin/src/build/
